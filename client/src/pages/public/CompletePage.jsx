@@ -1,7 +1,24 @@
+import { useEffect } from 'react'
 import { Check } from 'lucide-react'
 import Button from '../../components/ui/Button'
 
 export default function CompletePage() {
+  // Force light mode for respondents
+  useEffect(() => {
+    document.documentElement.classList.remove('dark')
+    return () => {
+      try {
+        const themeStr = localStorage.getItem('theme-storage')
+        if (themeStr) {
+          const parsed = JSON.parse(themeStr)
+          if (parsed?.state?.theme === 'dark') {
+            document.documentElement.classList.add('dark')
+          }
+        }
+      } catch (e) {}
+    }
+  }, [])
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-[#0B0F14] flex items-center justify-center p-4">
       <div className="max-w-sm w-full flex flex-col items-center text-center animate-in fade-in slide-in-from-bottom-4 duration-700">

@@ -59,6 +59,23 @@ export default function SurveyPage() {
     clearProgress,
   } = useLocalResume(slug)
 
+  // Force light mode for respondents
+  useEffect(() => {
+    document.documentElement.classList.remove('dark')
+    return () => {
+      // Restore theme if navigating back to creator app
+      try {
+        const themeStr = localStorage.getItem('theme-storage')
+        if (themeStr) {
+          const parsed = JSON.parse(themeStr)
+          if (parsed?.state?.theme === 'dark') {
+            document.documentElement.classList.add('dark')
+          }
+        }
+      } catch (e) {}
+    }
+  }, [])
+
   const answersRef = useRef(answers)
   useEffect(() => {
     answersRef.current = answers
