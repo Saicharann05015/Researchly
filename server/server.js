@@ -5,6 +5,7 @@ const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const helmet = require('helmet');
+const compression = require('compression');
 const connectDB = require('./src/config/db');
 const errorHandler = require('./src/middleware/errorHandler');
 
@@ -48,6 +49,9 @@ app.use(
     hidePoweredBy: true,
   })
 );
+
+// ─── Gzip Compression ───────────────────────────────────────────────────────
+app.use(compression());
 
 // ─── CORS ───────────────────────────────────────────────────────────────────
 // CLIENT_URL can be comma-separated for multiple origins, e.g.:

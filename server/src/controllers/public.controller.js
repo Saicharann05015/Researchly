@@ -63,6 +63,8 @@ const getPublicSurvey = async (req, res) => {
     throw err;
   }
 
+  // Cache the survey layout on the edge/client for 5 minutes to bypass DB load
+  res.set('Cache-Control', 'public, max-age=300');
   res.json({ success: true, survey: stripPrivateFields(survey) });
 };
 
