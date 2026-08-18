@@ -21,7 +21,7 @@ import Button from '../../components/ui/Button'
 import Spinner from '../../components/ui/Spinner'
 import Card from '../../components/ui/Card'
 import QuestionTransition from '../../components/respondent/QuestionTransition'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react'
 
 export default function SurveyPage() {
   const { slug } = useParams()
@@ -355,6 +355,14 @@ export default function SurveyPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col justify-between px-6 py-12">
         <div className="max-w-md w-full mx-auto my-auto flex flex-col gap-6">
+          {/* Trust Banner to reassure respondents from WhatsApp */}
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-center gap-2 shadow-sm">
+            <ShieldCheck className="text-emerald-600" size={18} />
+            <span className="text-sm font-medium text-emerald-800">
+              100% Secure & Protected Link. I am Sai Charan only.
+            </span>
+          </div>
+
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col gap-6">
             <div className="flex flex-col gap-3">
               <span className="text-3xl">👋</span>
