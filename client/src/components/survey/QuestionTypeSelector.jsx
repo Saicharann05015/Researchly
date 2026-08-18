@@ -21,11 +21,11 @@ export default function QuestionTypeSelector({ value, onChange }) {
             'flex flex-col items-start gap-1 p-3 rounded-xl border-2 text-left transition-colors text-sm',
             value === t.value
               ? 'border-indigo-500 bg-indigo-50'
-              : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50'
+              : 'border-gray-200 dark:border-[#273244] hover:border-indigo-300 hover:bg-gray-50 dark:bg-[#0B0F14]'
           )}
         >
           <span className="text-lg leading-none">{t.icon}</span>
-          <span className="font-medium text-gray-900 leading-tight">{t.label}</span>
+          <span className="font-medium text-gray-900 dark:text-gray-100 leading-tight">{t.label}</span>
           <span className="text-xs text-gray-400">{t.desc}</span>
         </button>
       ))}

@@ -2,11 +2,11 @@ import { clsx } from 'clsx'
 
 const variants = {
   primary: 'bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800 focus-visible:ring-indigo-500',
-  secondary: 'bg-white text-gray-900 border border-gray-300 hover:bg-gray-50 active:bg-gray-100 focus-visible:ring-gray-400',
+  secondary: 'bg-white dark:bg-[#111827] text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-[#273244] hover:bg-gray-50 dark:bg-[#0B0F14] dark:hover:bg-gray-800 active:bg-gray-100 dark:active:bg-gray-700 focus-visible:ring-gray-400',
   danger: 'bg-red-600 text-white hover:bg-red-700 active:bg-red-800 focus-visible:ring-red-500',
-  ghost: 'bg-transparent text-gray-600 hover:bg-gray-100 active:bg-gray-200 focus-visible:ring-gray-400',
-  choice: 'bg-white text-gray-900 border-2 border-gray-200 hover:border-indigo-400 hover:bg-indigo-50 active:bg-indigo-100 focus-visible:ring-indigo-500 text-left w-full',
-  'choice-selected': 'bg-indigo-50 text-indigo-900 border-2 border-indigo-500 text-left w-full focus-visible:ring-indigo-500',
+  ghost: 'bg-transparent text-gray-600 dark:text-gray-400 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 active:bg-gray-200 dark:active:bg-gray-700 focus-visible:ring-gray-400',
+  choice: 'bg-white dark:bg-[#111827] dark:bg-[#0B0F14] text-gray-900 dark:text-gray-100 border-2 border-gray-200 dark:border-[#273244] hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 active:bg-indigo-100 dark:active:bg-indigo-900/50 focus-visible:ring-indigo-500 text-left w-full transition-colors',
+  'choice-selected': 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-900 dark:text-indigo-100 border-2 border-indigo-500 text-left w-full focus-visible:ring-indigo-500 transition-colors',
 }
 
 const sizes = {

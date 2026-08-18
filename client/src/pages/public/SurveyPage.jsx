@@ -122,14 +122,14 @@ export default function SurveyPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col justify-between px-6 py-12 bg-gray-50">
+      <div className="min-h-screen flex flex-col justify-between px-6 py-12 bg-gray-50 dark:bg-[#0B0F14]">
         <div className="max-w-md w-full mx-auto my-auto flex flex-col gap-6 animate-pulse">
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col gap-6">
+          <div className="bg-white dark:bg-[#111827] rounded-2xl shadow-sm border border-gray-100 dark:border-[#273244] p-8 flex flex-col gap-6">
             <div className="h-8 w-8 bg-gray-200 rounded-full mb-2"></div>
             <div className="h-8 w-3/4 bg-gray-200 rounded-md"></div>
             <div className="h-4 w-full bg-gray-200 rounded-md mt-2"></div>
             <div className="h-4 w-5/6 bg-gray-200 rounded-md"></div>
-            <div className="mt-6 border-t border-gray-100 pt-6">
+            <div className="mt-6 border-t border-gray-100 dark:border-[#273244] pt-6">
               <div className="h-10 w-full bg-indigo-100 rounded-xl"></div>
             </div>
           </div>
@@ -149,11 +149,11 @@ export default function SurveyPage() {
     }
 
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gray-50 dark:bg-[#0B0F14] flex items-center justify-center p-4">
         <Card className="max-w-md w-full text-center py-10 px-6">
           <span className="text-4xl mb-4 block">⚠️</span>
-          <h1 className="text-xl font-bold text-gray-900 mb-2">{title}</h1>
-          <p className="text-sm text-gray-500">{message}</p>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">{title}</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{message}</p>
         </Card>
       </div>
     )
@@ -161,11 +161,11 @@ export default function SurveyPage() {
 
   if (!survey || questions.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gray-50 dark:bg-[#0B0F14] flex items-center justify-center p-4">
         <Card className="max-w-md w-full text-center py-10 px-6">
           <span className="text-4xl mb-4 block">❓</span>
-          <h1 className="text-xl font-bold text-gray-900 mb-2">Not Found</h1>
-          <p className="text-sm text-gray-500">This survey has no questions or does not exist.</p>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">Not Found</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">This survey has no questions or does not exist.</p>
         </Card>
       </div>
     )
@@ -282,11 +282,11 @@ export default function SurveyPage() {
   // RENDER: Resume prompt screen
   if (showResumePrompt) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gray-50 dark:bg-[#0B0F14] flex items-center justify-center p-4">
         <Card className="max-w-md w-full py-8 px-6 text-center">
           <span className="text-4xl mb-4 block">👋</span>
-          <h1 className="text-xl font-bold text-gray-900 mb-2">Continue where you left off?</h1>
-          <p className="text-sm text-gray-500 mb-6">
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">Continue where you left off?</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
             We found some unsaved answers from your previous visit.
           </p>
           <div className="flex gap-3 justify-center">
@@ -339,11 +339,11 @@ export default function SurveyPage() {
   if (!started) {
     if (duplicateError) {
       return (
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+        <div className="min-h-screen bg-gray-50 dark:bg-[#0B0F14] flex items-center justify-center p-4">
           <Card className="max-w-md w-full text-center py-12 px-6">
             <span className="text-4xl mb-4 block">🙏</span>
-            <h1 className="text-xl font-bold text-gray-900 mb-2">Already Responded</h1>
-            <p className="text-sm text-gray-500 mb-6">{duplicateError}</p>
+            <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">Already Responded</h1>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">{duplicateError}</p>
           </Card>
         </div>
       )
@@ -353,7 +353,7 @@ export default function SurveyPage() {
     const reqs = survey.settings?.identifyRequirements || {}
 
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col justify-between px-6 py-12">
+      <div className="min-h-screen bg-gray-50 dark:bg-[#0B0F14] flex flex-col justify-between px-6 py-12">
         <div className="max-w-md w-full mx-auto my-auto flex flex-col gap-6">
           {/* Trust Banner to reassure respondents from WhatsApp */}
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col gap-2 shadow-sm text-center">
@@ -368,24 +368,24 @@ export default function SurveyPage() {
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col gap-6">
+          <div className="bg-white dark:bg-[#111827] rounded-2xl shadow-sm border border-gray-100 dark:border-[#273244] p-8 flex flex-col gap-6">
             <div className="flex flex-col gap-3">
               <span className="text-3xl">👋</span>
-              <h1 className="text-2xl font-bold text-gray-900 leading-tight tracking-tight">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 leading-tight tracking-tight">
                 {survey.title}
               </h1>
               {survey.description && (
-                <p className="text-gray-600 text-sm font-normal leading-relaxed">
+                <p className="text-gray-600 dark:text-gray-400 text-sm font-normal leading-relaxed">
                   {survey.description}
                 </p>
               )}
             </div>
 
-            <div className="flex items-center gap-3 py-3 border-y border-gray-100">
+            <div className="flex items-center gap-3 py-3 border-y border-gray-100 dark:border-[#273244]">
               <span className="text-xl">⏱️</span>
               <div>
-                <p className="text-sm font-medium text-gray-800">Takes about</p>
-                <p className="text-xs text-gray-500">
+                <p className="text-sm font-medium text-gray-800 dark:text-gray-200">Takes about</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   {survey.estimatedTime ? `~${Math.ceil(survey.estimatedTime / 60)} min` : '~1 minute'}
                 </p>
               </div>
@@ -393,20 +393,20 @@ export default function SurveyPage() {
 
             {needsIdentity && (
               <div className="flex flex-col gap-4 mt-2">
-                <p className="text-sm font-medium text-gray-900">Before we begin:</p>
+                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">Before we begin:</p>
                 {['name', 'email', 'mobile'].map(field => {
                   if (reqs[field] === 'off') return null
                   const isRequired = reqs[field] === 'required'
                   return (
                     <div key={field} className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium text-gray-700 capitalize">
+                      <label className="text-xs font-medium text-gray-700 dark:text-gray-300 capitalize">
                         {field} {isRequired ? '*' : '(Optional)'}
                       </label>
                       <input
                         type={field === 'email' ? 'email' : field === 'mobile' ? 'tel' : 'text'}
                         value={respondent[field]}
                         onChange={(e) => setRespondent(prev => ({ ...prev, [field]: e.target.value }))}
-                        className="w-full rounded-lg border-gray-200 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500 transition-shadow outline-none"
+                        className="w-full rounded-lg border-gray-200 dark:border-[#273244] px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500 transition-shadow outline-none"
                         placeholder={`Enter your ${field}`}
                         required={isRequired}
                       />
@@ -450,7 +450,7 @@ export default function SurveyPage() {
 
   // RENDER: Answering Interface (Conversational)
   return (
-    <div className="min-h-screen bg-white flex flex-col justify-between">
+    <div className="min-h-screen bg-white dark:bg-[#111827] flex flex-col justify-between">
       {/* Top Progress bar */}
       <header className="px-6 pt-6 pb-2 max-w-xl w-full mx-auto">
         <ProgressBar
@@ -472,12 +472,12 @@ export default function SurveyPage() {
               <h2 
                 ref={questionHeadingRef}
                 tabIndex="-1"
-                className="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight focus:outline-none"
+                className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100 leading-tight focus:outline-none"
               >
                 {activeQuestion.text}
               </h2>
               {activeQuestion.description && (
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-gray-500 dark:text-gray-400">
                   {activeQuestion.description}
                 </p>
               )}
@@ -537,14 +537,14 @@ export default function SurveyPage() {
 
       {/* Footer Navigation Bar - Sticky with safe area padding */}
       <footer 
-        className="px-6 pt-4 border-t border-gray-100 bg-gray-50/90 backdrop-blur-sm sticky bottom-0 z-10 transition-colors"
+        className="px-6 pt-4 border-t border-gray-100 dark:border-[#273244] bg-gray-50 dark:bg-[#0B0F14]/90 backdrop-blur-sm sticky bottom-0 z-10 transition-colors"
         style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
       >
         <div className="max-w-xl mx-auto flex items-center justify-between gap-4">
           <Button
             variant="ghost"
             onClick={goBack}
-            className="gap-1 px-3 text-gray-600 hover:text-gray-900"
+            className="gap-1 px-3 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:text-gray-100"
           >
             <ArrowLeft size={16} /> Back
           </Button>
@@ -554,7 +554,7 @@ export default function SurveyPage() {
               <Button
                 variant="ghost"
                 onClick={skipQuestion}
-                className="text-gray-500 hover:text-gray-700"
+                className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:text-gray-300"
               >
                 Skip
               </Button>

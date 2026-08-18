@@ -56,9 +56,9 @@ function CopyLinkCard({ survey }) {
 
   return (
     <Card className="flex flex-col gap-3">
-      <h3 className="font-semibold text-gray-900 text-sm">Share Research</h3>
-      <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-2 bg-gray-50">
-        <span className="text-xs text-gray-500 font-mono truncate flex-1 select-all">
+      <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">Share Research</h3>
+      <div className="flex items-center gap-2 border border-gray-200 dark:border-[#273244] rounded-xl px-3 py-2 bg-gray-50 dark:bg-[#0B0F14]">
+        <span className="text-xs text-gray-500 dark:text-gray-400 font-mono truncate flex-1 select-all">
           {url}
         </span>
         <button
@@ -216,14 +216,14 @@ export default function ResultsPage() {
     <CreatorLayout>
       <div className="flex flex-col gap-6">
         {/* Header Block */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 dark:border-[#273244] pb-5">
           <div>
             <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-              <h1 className="text-2xl font-bold text-gray-900">{survey.title}</h1>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{survey.title}</h1>
               <Badge variant={survey.status}>{survey.status}</Badge>
             </div>
             {survey.objective && (
-              <p className="text-sm text-gray-500 max-w-xl">{survey.objective}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 max-w-xl">{survey.objective}</p>
             )}
           </div>
 
@@ -252,7 +252,7 @@ export default function ResultsPage() {
                 <Unlock size={14} /> Re-open Survey
               </Button>
             ) : null}
-            <Button variant="ghost" size="sm" onClick={handleExport} className="gap-1.5 text-gray-600">
+            <Button variant="ghost" size="sm" onClick={handleExport} className="gap-1.5 text-gray-600 dark:text-gray-400">
               <Download size={14} /> Export CSV
             </Button>
           </div>
@@ -262,13 +262,13 @@ export default function ResultsPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Main content tabs */}
           <div className="md:col-span-2 flex flex-col gap-6">
-            <div className="flex gap-2 border-b border-gray-200 pb-px">
+            <div className="flex gap-2 border-b border-gray-200 dark:border-[#273244] pb-px">
               <button
                 onClick={() => setActiveTab('summary')}
                 className={`pb-2.5 px-1 text-sm font-semibold border-b-2 transition-colors ${
                   activeTab === 'summary'
                     ? 'border-indigo-600 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-900'
+                    : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:text-gray-100'
                 }`}
               >
                 Analytics Summary
@@ -278,7 +278,7 @@ export default function ResultsPage() {
                 className={`pb-2.5 px-1 text-sm font-semibold border-b-2 transition-colors ${
                   activeTab === 'responses'
                     ? 'border-indigo-600 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-900'
+                    : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:text-gray-100'
                 }`}
               >
                 Individual Responses ({analytics?.total || 0})
@@ -289,9 +289,9 @@ export default function ResultsPage() {
             {activeTab === 'summary' && (
               <div className="flex flex-col gap-6">
                 {analytics?.total === 0 ? (
-                  <Card className="text-center py-16 text-gray-500">
+                  <Card className="text-center py-16 text-gray-500 dark:text-gray-400">
                     <Info className="mx-auto text-gray-300 mb-3" size={32} />
-                    <h3 className="font-semibold text-gray-700">No responses collected yet</h3>
+                    <h3 className="font-semibold text-gray-700 dark:text-gray-300">No responses collected yet</h3>
                     <p className="text-xs text-gray-400 mt-1 max-w-xs mx-auto">
                       Share the survey link to start gathering respondent entries.
                     </p>
@@ -301,7 +301,7 @@ export default function ResultsPage() {
                     .filter((q) => q.type !== 'short_text')
                     .map((q) => (
                       <Card key={q._id}>
-                        <h4 className="font-semibold text-gray-900 text-sm sm:text-base">
+                        <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm sm:text-base">
                           {q.text}
                         </h4>
                         {q.description && (
@@ -317,13 +317,13 @@ export default function ResultsPage() {
                     .filter((q) => q.type === 'short_text')
                     .map((q) => (
                       <Card key={q._id}>
-                        <h4 className="font-semibold text-gray-900 text-sm mb-4">{q.text}</h4>
+                        <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm mb-4">{q.text}</h4>
                         <div className="flex flex-col gap-2 max-h-60 overflow-y-auto pr-1">
                           {responses
                             .map((r) => r.answers.find((a) => a.questionId === q._id)?.value)
                             .filter(Boolean)
                             .map((ans, idx) => (
-                              <div key={idx} className="bg-gray-50 border border-gray-100 rounded-xl p-3 text-sm text-gray-700">
+                              <div key={idx} className="bg-gray-50 dark:bg-[#0B0F14] border border-gray-100 dark:border-[#273244] rounded-xl p-3 text-sm text-gray-700 dark:text-gray-300">
                                 "{ans}"
                               </div>
                             ))}
@@ -339,13 +339,13 @@ export default function ResultsPage() {
                 {isResponsesLoading ? (
                   <div className="flex justify-center py-10"><Spinner /></div>
                 ) : responses.length === 0 ? (
-                  <Card className="text-center py-16 text-gray-500">No responses.</Card>
+                  <Card className="text-center py-16 text-gray-500 dark:text-gray-400">No responses.</Card>
                 ) : (
                   <div className="flex flex-col gap-2">
                     {responses.map((resp, idx) => (
                       <Card key={resp._id} className="flex items-center justify-between p-4 hover:border-indigo-100 transition-colors">
                         <div>
-                          <p className="text-sm font-semibold text-gray-800">
+                          <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">
                             Response #{(pagination?.total || 0) - (responsePage - 1) * 10 - idx}
                           </p>
                           <p className="text-xs text-gray-400 mt-0.5">
@@ -376,7 +376,7 @@ export default function ResultsPage() {
                         >
                           Previous
                         </Button>
-                        <span className="text-xs text-gray-500">
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
                           Page {responsePage} of {pagination.pages}
                         </span>
                         <Button
@@ -399,17 +399,17 @@ export default function ResultsPage() {
           <div className="flex flex-col gap-6">
             {/* Overview Stats */}
             <Card className="grid grid-cols-2 gap-4">
-              <div className="flex flex-col gap-1 border-r border-gray-100 pr-2">
+              <div className="flex flex-col gap-1 border-r border-gray-100 dark:border-[#273244] pr-2">
                 <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Entries</span>
-                <span className="text-2xl font-bold text-gray-800">{analytics?.total || 0}</span>
+                <span className="text-2xl font-bold text-gray-800 dark:text-gray-200">{analytics?.total || 0}</span>
               </div>
               <div className="flex flex-col gap-1 pl-2">
                 <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Completion</span>
                 <span className="text-2xl font-bold text-indigo-600">{analytics?.completionRate || 0}%</span>
               </div>
-              <div className="col-span-2 border-t border-gray-100 pt-4 flex flex-col gap-1">
+              <div className="col-span-2 border-t border-gray-100 dark:border-[#273244] pt-4 flex flex-col gap-1">
                 <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Avg Duration</span>
-                <span className="text-2xl font-bold text-gray-800">
+                <span className="text-2xl font-bold text-gray-800 dark:text-gray-200">
                   {analytics?.avgDurationSeconds ? `${analytics.avgDurationSeconds} seconds` : '--'}
                 </span>
               </div>

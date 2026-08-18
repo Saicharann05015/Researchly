@@ -19,6 +19,7 @@ import SurveyEditPage from './pages/creator/SurveyEditPage'
 import SurveyPreviewPage from './pages/creator/SurveyPreviewPage'
 import ResultsPage from './pages/creator/ResultsPage'
 import ResponseDetailPage from './pages/creator/ResponseDetailPage'
+import SettingsPage from './pages/creator/SettingsPage'
 
 // Protected route wrapper
 const ProtectedRoute = ({ children }) => {
@@ -39,7 +40,7 @@ export default function App() {
 
   if (!hydrated) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#0B0F14] dark:bg-gray-900">
         <Spinner size="lg" />
       </div>
     )
@@ -63,6 +64,7 @@ export default function App() {
       <Route path="/surveys/:id/preview" element={<ProtectedRoute><SurveyPreviewPage /></ProtectedRoute>} />
       <Route path="/surveys/:id/results" element={<ProtectedRoute><ResultsPage /></ProtectedRoute>} />
       <Route path="/surveys/:id/responses/:responseId" element={<ProtectedRoute><ResponseDetailPage /></ProtectedRoute>} />
+      <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
 
       {/* Fallback */}
       <Route path="*" element={<Navigate to="/" replace />} />

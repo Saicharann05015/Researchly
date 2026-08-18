@@ -61,9 +61,9 @@ export default function LogicBuilder({ logic = [], onChange, questions = [], cur
       )}
 
       {logic.map((rule, idx) => (
-        <div key={idx} className="bg-gray-50 rounded-xl p-3 border border-gray-200 flex flex-col gap-2">
+        <div key={idx} className="bg-gray-50 dark:bg-[#0B0F14] rounded-xl p-3 border border-gray-200 dark:border-[#273244] flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">IF</span>
+            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">IF</span>
             <button
               type="button"
               onClick={() => removeRule(idx)}
@@ -77,7 +77,7 @@ export default function LogicBuilder({ logic = [], onChange, questions = [], cur
           {/* Condition row */}
           <div className="flex flex-wrap gap-2 items-center text-sm">
             <select
-              className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 min-w-[120px]"
+              className="rounded-lg border border-gray-300 dark:border-[#273244] px-2 py-1.5 text-sm bg-white dark:bg-[#111827] focus:outline-none focus:ring-2 focus:ring-indigo-500 min-w-[120px]"
               value={rule.condition.questionId}
               onChange={(e) => updateCondition(idx, { questionId: e.target.value })}
             >
@@ -89,7 +89,7 @@ export default function LogicBuilder({ logic = [], onChange, questions = [], cur
               ))}
             </select>
             <select
-              className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="rounded-lg border border-gray-300 dark:border-[#273244] px-2 py-1.5 text-sm bg-white dark:bg-[#111827] focus:outline-none focus:ring-2 focus:ring-indigo-500"
               value={rule.condition.operator}
               onChange={(e) => updateCondition(idx, { operator: e.target.value })}
             >
@@ -99,7 +99,7 @@ export default function LogicBuilder({ logic = [], onChange, questions = [], cur
             </select>
             <input
               type="text"
-              className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm w-28 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="rounded-lg border border-gray-300 dark:border-[#273244] px-2 py-1.5 text-sm w-28 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               placeholder="value"
               value={rule.condition.value}
               onChange={(e) => updateCondition(idx, { value: e.target.value })}
@@ -108,9 +108,9 @@ export default function LogicBuilder({ logic = [], onChange, questions = [], cur
 
           {/* Action row */}
           <div className="flex flex-wrap gap-2 items-center text-sm">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">THEN</span>
+            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">THEN</span>
             <select
-              className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="rounded-lg border border-gray-300 dark:border-[#273244] px-2 py-1.5 text-sm bg-white dark:bg-[#111827] focus:outline-none focus:ring-2 focus:ring-indigo-500"
               value={rule.action}
               onChange={(e) => updateRule(idx, { action: e.target.value })}
             >
@@ -120,7 +120,7 @@ export default function LogicBuilder({ logic = [], onChange, questions = [], cur
             </select>
             {rule.action !== 'end' && (
               <select
-                className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 min-w-[120px]"
+                className="rounded-lg border border-gray-300 dark:border-[#273244] px-2 py-1.5 text-sm bg-white dark:bg-[#111827] focus:outline-none focus:ring-2 focus:ring-indigo-500 min-w-[120px]"
                 value={rule.targetQuestionId || ''}
                 onChange={(e) => updateRule(idx, { targetQuestionId: e.target.value })}
               >

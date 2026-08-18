@@ -70,7 +70,7 @@ export default function LoginPage() {
           Sign in
         </Button>
       </form>
-      <p className="mt-5 text-center text-sm text-gray-500">
+      <p className="mt-5 text-center text-sm text-gray-500 dark:text-gray-400">
         Don't have an account?{' '}
         <Link to="/register" className="text-indigo-600 font-medium hover:underline">
           Sign up

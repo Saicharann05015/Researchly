@@ -45,12 +45,12 @@ export default function SurveySettingsModal({ isOpen, onClose, initialSettings, 
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-gray-900/50 backdrop-blur-sm">
-      <div className="bg-white w-full h-[100dvh] sm:h-auto sm:max-h-[90vh] sm:rounded-2xl sm:max-w-lg shadow-xl overflow-hidden flex flex-col transition-transform">
+      <div className="bg-white dark:bg-[#111827] w-full h-[100dvh] sm:h-auto sm:max-h-[90vh] sm:rounded-2xl sm:max-w-lg shadow-xl overflow-hidden flex flex-col transition-transform">
         
         {/* Header */}
-        <div className="px-4 sm:px-6 py-4 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
-          <h2 className="text-lg font-bold text-gray-900">Survey Settings</h2>
-          <button onClick={onClose} className="p-2 -mr-2 text-gray-400 hover:text-gray-600 transition-colors">
+        <div className="px-4 sm:px-6 py-4 border-b border-gray-100 dark:border-[#273244] flex items-center justify-between sticky top-0 bg-white dark:bg-[#111827] z-10">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">Survey Settings</h2>
+          <button onClick={onClose} className="p-2 -mr-2 text-gray-400 hover:text-gray-600 dark:text-gray-400 transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -60,50 +60,50 @@ export default function SurveySettingsModal({ isOpen, onClose, initialSettings, 
           
           {/* Response Collection Section */}
           <section className="flex flex-col gap-4">
-            <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wide">Response Privacy</h3>
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 uppercase tracking-wide">Response Privacy</h3>
             
             <div className="flex flex-col gap-2">
-              <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+              <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 dark:border-[#273244] hover:bg-gray-50 dark:bg-[#0B0F14] transition-colors">
                 <input 
                   type="radio" 
                   name="responseCollection" 
                   value="anonymous" 
                   checked={settings.responseCollection === 'anonymous'} 
                   onChange={handleCollectionChange}
-                  className="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-600"
+                  className="w-4 h-4 text-indigo-600 border-gray-300 dark:border-[#273244] focus:ring-indigo-600"
                 />
                 <div className="flex flex-col">
-                  <span className="font-medium text-gray-900">Anonymous responses</span>
-                  <span className="text-xs text-gray-500">Respondents don't need to provide personal details.</span>
+                  <span className="font-medium text-gray-900 dark:text-gray-100">Anonymous responses</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">Respondents don't need to provide personal details.</span>
                 </div>
               </label>
 
-              <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+              <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 dark:border-[#273244] hover:bg-gray-50 dark:bg-[#0B0F14] transition-colors">
                 <input 
                   type="radio" 
                   name="responseCollection" 
                   value="identify" 
                   checked={settings.responseCollection === 'identify'} 
                   onChange={handleCollectionChange}
-                  className="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-600"
+                  className="w-4 h-4 text-indigo-600 border-gray-300 dark:border-[#273244] focus:ring-indigo-600"
                 />
                 <div className="flex flex-col">
-                  <span className="font-medium text-gray-900">Collect respondent details</span>
-                  <span className="text-xs text-gray-500">Ask for name, email, or mobile before starting.</span>
+                  <span className="font-medium text-gray-900 dark:text-gray-100">Collect respondent details</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">Ask for name, email, or mobile before starting.</span>
                 </div>
               </label>
             </div>
 
             {/* Sub-options for Identification */}
             {settings.responseCollection === 'identify' && (
-              <div className="ml-7 flex flex-col gap-3 p-4 bg-gray-50 rounded-xl border border-gray-100">
+              <div className="ml-7 flex flex-col gap-3 p-4 bg-gray-50 dark:bg-[#0B0F14] rounded-xl border border-gray-100 dark:border-[#273244]">
                 {['name', 'email', 'mobile'].map((field) => (
                   <div key={field} className="flex items-center justify-between">
-                    <span className="text-sm text-gray-700 capitalize w-16">{field}</span>
+                    <span className="text-sm text-gray-700 dark:text-gray-300 capitalize w-16">{field}</span>
                     <select 
                       value={settings.identifyRequirements[field]}
                       onChange={(e) => handleReqChange(field, e.target.value)}
-                      className="text-sm rounded-lg border-gray-300 py-1.5 px-2 bg-white focus:ring-indigo-500 outline-none"
+                      className="text-sm rounded-lg border-gray-300 dark:border-[#273244] py-1.5 px-2 bg-white dark:bg-[#111827] focus:ring-indigo-500 outline-none"
                     >
                       <option value="required">Required</option>
                       <option value="optional">Optional</option>
@@ -117,22 +117,22 @@ export default function SurveySettingsModal({ isOpen, onClose, initialSettings, 
 
           {/* Response Limit Section */}
           <section className="flex flex-col gap-4">
-            <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wide">Response Limit</h3>
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 uppercase tracking-wide">Response Limit</h3>
             
             <div className="flex flex-col gap-2">
-              <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+              <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 dark:border-[#273244] hover:bg-gray-50 dark:bg-[#0B0F14] transition-colors">
                 <input 
                   type="radio" 
                   name="responseLimit" 
                   value="unlimited" 
                   checked={settings.responseLimit === 'unlimited'} 
                   onChange={(e) => setSettings(prev => ({ ...prev, responseLimit: e.target.value }))}
-                  className="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-600"
+                  className="w-4 h-4 text-indigo-600 border-gray-300 dark:border-[#273244] focus:ring-indigo-600"
                 />
-                <span className="font-medium text-gray-900 text-sm">Unlimited responses</span>
+                <span className="font-medium text-gray-900 dark:text-gray-100 text-sm">Unlimited responses</span>
               </label>
 
-              <label className={`flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 transition-colors ${settings.responseCollection === 'anonymous' ? 'opacity-50 bg-gray-50' : 'hover:bg-gray-50'}`}>
+              <label className={`flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 dark:border-[#273244] transition-colors ${settings.responseCollection === 'anonymous' ? 'opacity-50 bg-gray-50 dark:bg-[#0B0F14]' : 'hover:bg-gray-50 dark:bg-[#0B0F14]'}`}>
                 <input 
                   type="radio" 
                   name="responseLimit" 
@@ -140,28 +140,28 @@ export default function SurveySettingsModal({ isOpen, onClose, initialSettings, 
                   disabled={settings.responseCollection === 'anonymous'}
                   checked={settings.responseLimit === 'per_email'} 
                   onChange={(e) => setSettings(prev => ({ ...prev, responseLimit: e.target.value }))}
-                  className="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-600 disabled:opacity-50"
+                  className="w-4 h-4 text-indigo-600 border-gray-300 dark:border-[#273244] focus:ring-indigo-600 disabled:opacity-50"
                 />
                 <div className="flex flex-col">
-                  <span className="font-medium text-gray-900 text-sm">One response per email</span>
+                  <span className="font-medium text-gray-900 dark:text-gray-100 text-sm">One response per email</span>
                   {settings.responseCollection === 'anonymous' && (
                     <span className="text-xs text-amber-600">Requires collecting respondent details.</span>
                   )}
                 </div>
               </label>
 
-              <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+              <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 dark:border-[#273244] hover:bg-gray-50 dark:bg-[#0B0F14] transition-colors">
                 <input 
                   type="radio" 
                   name="responseLimit" 
                   value="per_browser" 
                   checked={settings.responseLimit === 'per_browser'} 
                   onChange={(e) => setSettings(prev => ({ ...prev, responseLimit: e.target.value }))}
-                  className="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-600"
+                  className="w-4 h-4 text-indigo-600 border-gray-300 dark:border-[#273244] focus:ring-indigo-600"
                 />
                 <div className="flex flex-col">
-                  <span className="font-medium text-gray-900 text-sm">One response per browser/device</span>
-                  <span className="text-xs text-gray-500">(Best-effort prevention)</span>
+                  <span className="font-medium text-gray-900 dark:text-gray-100 text-sm">One response per browser/device</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">(Best-effort prevention)</span>
                 </div>
               </label>
             </div>
@@ -170,7 +170,7 @@ export default function SurveySettingsModal({ isOpen, onClose, initialSettings, 
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-end gap-3 rounded-b-2xl">
+        <div className="px-6 py-4 border-t border-gray-100 dark:border-[#273244] bg-gray-50 dark:bg-[#0B0F14] flex justify-end gap-3 rounded-b-2xl">
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
           <Button onClick={handleSave}>Save Settings</Button>
         </div>

@@ -3,12 +3,12 @@ import Button from '../../components/ui/Button'
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-white dark:bg-[#111827] flex flex-col">
       {/* Nav */}
-      <nav className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+      <nav className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-[#273244]">
         <div className="flex items-center gap-2">
           <span className="text-2xl">💬</span>
-          <span className="font-bold text-gray-900 text-lg">Researchly</span>
+          <span className="font-bold text-gray-900 dark:text-gray-100 text-lg">Researchly</span>
         </div>
         <div className="flex items-center gap-3">
           <Link to="/login">
@@ -26,12 +26,12 @@ export default function LandingPage() {
           <div className="inline-block bg-indigo-50 text-indigo-700 text-sm font-medium px-4 py-1.5 rounded-full mb-6">
             Mobile-first research surveys
           </div>
-          <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 leading-tight mb-6">
+          <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-gray-100 leading-tight mb-6">
             Don't make people<br />
             <span className="text-indigo-600">fill forms.</span> Make them<br />
             answer questions.
           </h1>
-          <p className="text-lg text-gray-500 mb-10 max-w-lg mx-auto">
+          <p className="text-lg text-gray-500 dark:text-gray-400 mb-10 max-w-lg mx-auto">
             Create short conversational surveys. Share a link. Collect real opinions from real people — without them needing an account.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -50,17 +50,17 @@ export default function LandingPage() {
             { icon: '🔀', title: 'Smart branching', desc: 'Respondents only see questions relevant to their answers.' },
             { icon: '📊', title: 'Instant analytics', desc: 'See response patterns and export your data as CSV.' },
           ].map((f) => (
-            <div key={f.title} className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
+            <div key={f.title} className="bg-gray-50 dark:bg-[#0B0F14] rounded-2xl p-5 border border-gray-100 dark:border-[#273244]">
               <span className="text-2xl block mb-3">{f.icon}</span>
-              <h3 className="font-semibold text-gray-900 mb-1">{f.title}</h3>
-              <p className="text-sm text-gray-500">{f.desc}</p>
+              <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-1">{f.title}</h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{f.desc}</p>
             </div>
           ))}
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="text-center py-6 text-xs text-gray-400 border-t border-gray-100">
+      <footer className="text-center py-6 text-xs text-gray-400 border-t border-gray-100 dark:border-[#273244]">
         Built for fast research. Not for filling forms.
       </footer>
     </div>

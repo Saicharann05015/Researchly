@@ -39,7 +39,7 @@ export default function Rating({ scale = 5, value, onChange, onNext }) {
                   ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
                   : 'scale-120 filter drop-shadow'
                 : isNumeric
-                  ? 'border-gray-300 bg-white hover:border-gray-400 text-gray-700'
+                  ? 'border-gray-300 dark:border-[#273244] bg-white dark:bg-[#111827] hover:border-gray-400 text-gray-700 dark:text-gray-300'
                   : 'opacity-70 grayscale-30 hover:opacity-100 hover:grayscale-0'
             )}
           >

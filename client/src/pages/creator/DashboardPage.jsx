@@ -17,7 +17,7 @@ function SurveyCard({ survey, onDelete }) {
     <Card className="flex flex-col sm:flex-row sm:items-center gap-4 hover:-translate-y-0.5 hover:shadow-md transition duration-200">
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1 flex-wrap">
-          <h2 className="font-semibold text-gray-900 truncate">{survey.title}</h2>
+          <h2 className="font-semibold text-gray-900 dark:text-gray-100 truncate">{survey.title}</h2>
           <Badge variant={survey.status}>{statusLabel[survey.status]}</Badge>
         </div>
         <p className="text-xs text-gray-400">
@@ -85,8 +85,8 @@ export default function DashboardPage() {
     <CreatorLayout>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">My Research</h1>
-          <p className="text-sm text-gray-500 mt-0.5">All your surveys in one place.</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">My Research</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">All your surveys in one place.</p>
         </div>
         <Link to="/surveys/new">
           <Button className="gap-1.5">
@@ -102,7 +102,7 @@ export default function DashboardPage() {
       )}
 
       {isError && (
-        <Card className="text-center py-10 text-gray-500">
+        <Card className="text-center py-10 text-gray-500 dark:text-gray-400">
           Something went wrong. Please refresh the page.
         </Card>
       )}
@@ -110,8 +110,8 @@ export default function DashboardPage() {
       {!isLoading && data?.surveys?.length === 0 && (
         <Card className="text-center py-16">
           <p className="text-4xl mb-4">🔍</p>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">No research yet</h2>
-          <p className="text-sm text-gray-500 mb-6 max-w-xs mx-auto">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">No research yet</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 max-w-xs mx-auto">
             Create your first survey and start collecting real opinions from real people.
           </p>
           <Link to="/surveys/new">

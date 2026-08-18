@@ -83,7 +83,7 @@ export default function RegisterPage() {
           Create account
         </Button>
       </form>
-      <p className="mt-5 text-center text-sm text-gray-500">
+      <p className="mt-5 text-center text-sm text-gray-500 dark:text-gray-400">
         Already have an account?{' '}
         <Link to="/login" className="text-indigo-600 font-medium hover:underline">
           Sign in

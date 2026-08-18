@@ -164,7 +164,7 @@ export default function SurveyPreviewPage() {
       </div>
 
       {/* Respondent simulator container (replicates mobile aspect ratio) */}
-      <div className="max-w-md mx-auto border-4 border-gray-200 rounded-[2.5rem] bg-white h-[680px] overflow-hidden flex flex-col relative shadow-xl">
+      <div className="max-w-md mx-auto border-4 border-gray-200 dark:border-[#273244] rounded-[2.5rem] bg-white dark:bg-[#111827] h-[680px] overflow-hidden flex flex-col relative shadow-xl">
         {/* Simulator Notch */}
         <div className="w-32 h-4 bg-gray-200 rounded-b-xl mx-auto absolute top-0 left-0 right-0 z-20 flex justify-center items-center">
           <div className="w-3 h-3 bg-gray-400 rounded-full" />
@@ -175,8 +175,8 @@ export default function SurveyPreviewPage() {
           {isCompletedSim ? (
             <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
               <span className="text-4xl mb-4">🎉</span>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">Simulated Completion</h3>
-              <p className="text-sm text-gray-500 mb-6">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-2">Simulated Completion</h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
                 Your survey flow works! No answers were written to the database.
               </p>
               <Button size="sm" onClick={resetSimulation}>
@@ -187,12 +187,12 @@ export default function SurveyPreviewPage() {
             <div className="flex-1 flex flex-col justify-between p-6">
               <div className="my-auto flex flex-col gap-5">
                 <span className="text-2xl">👋 Hi!</span>
-                <h3 className="text-xl font-bold text-gray-900">{survey.title}</h3>
-                {survey.description && <p className="text-sm text-gray-500">{survey.description}</p>}
+                <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">{survey.title}</h3>
+                {survey.description && <p className="text-sm text-gray-500 dark:text-gray-400">{survey.description}</p>}
                 <div className="bg-indigo-50/50 border border-indigo-100 rounded-xl p-3 flex items-center gap-2">
                   <span className="text-xl">⏱️</span>
                   <div>
-                    <p className="text-xs font-semibold text-gray-700">Takes about</p>
+                    <p className="text-xs font-semibold text-gray-700 dark:text-gray-300">Takes about</p>
                     <p className="text-xs text-gray-400">{`~${Math.ceil(survey.estimatedTime / 60)} min`}</p>
                   </div>
                 </div>
@@ -220,7 +220,7 @@ export default function SurveyPreviewPage() {
                         <span className="text-xs font-semibold uppercase text-indigo-500">
                           {String(currentIdx + 1).padStart(2, '0')}
                         </span>
-                        <h4 className="text-lg font-bold text-gray-900 leading-tight">
+                        <h4 className="text-lg font-bold text-gray-900 dark:text-gray-100 leading-tight">
                           {activeQuestion.text}
                         </h4>
                         {activeQuestion.description && (
@@ -283,8 +283,8 @@ export default function SurveyPreviewPage() {
               </div>
 
               {/* Simulator Navigation Buttons */}
-              <div className="px-5 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
-                <Button variant="ghost" onClick={goBack} className="gap-1 px-2 py-1 text-xs text-gray-500">
+              <div className="px-5 py-4 border-t border-gray-100 dark:border-[#273244] bg-gray-50 dark:bg-[#0B0F14] flex items-center justify-between">
+                <Button variant="ghost" onClick={goBack} className="gap-1 px-2 py-1 text-xs text-gray-500 dark:text-gray-400">
                   <ArrowLeft size={13} /> Back
                 </Button>
                 <div className="flex gap-2">

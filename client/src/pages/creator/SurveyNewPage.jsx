@@ -49,8 +49,8 @@ export default function SurveyNewPage() {
     <CreatorLayout>
       <div className="max-w-xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">New research</h1>
-          <p className="text-sm text-gray-500 mt-1">Define what you want to learn first.</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">New research</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Define what you want to learn first.</p>
         </div>
 
         <Card>
@@ -64,12 +64,12 @@ export default function SurveyNewPage() {
               required
             />
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 What are you trying to learn?
                 <span className="text-gray-400 font-normal ml-1">(optional)</span>
               </label>
               <textarea
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent hover:border-gray-400 transition-colors resize-none"
+                className="w-full rounded-xl border border-gray-300 dark:border-[#273244] px-4 py-3 text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent hover:border-gray-400 transition-colors resize-none"
                 rows={3}
                 placeholder="e.g. I want to understand why people still visit Internet Centres for online applications."
                 value={form.objective}
@@ -77,12 +77,12 @@ export default function SurveyNewPage() {
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Short description
                 <span className="text-gray-400 font-normal ml-1">(shown to respondents)</span>
               </label>
               <textarea
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent hover:border-gray-400 transition-colors resize-none"
+                className="w-full rounded-xl border border-gray-300 dark:border-[#273244] px-4 py-3 text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent hover:border-gray-400 transition-colors resize-none"
                 rows={2}
                 placeholder="e.g. We'd like to understand your experience with online applications."
                 value={form.description}
@@ -90,9 +90,9 @@ export default function SurveyNewPage() {
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Estimated time (seconds)</label>
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Estimated time (seconds)</label>
               <select
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white"
+                className="w-full rounded-xl border border-gray-300 dark:border-[#273244] px-4 py-3 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-[#111827]"
                 value={form.estimatedTime}
                 onChange={handle('estimatedTime')}
               >
@@ -104,7 +104,7 @@ export default function SurveyNewPage() {
               </select>
             </div>
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-gray-100">
+            <div className="flex justify-end gap-3 pt-2 border-t border-gray-100 dark:border-[#273244]">
               <Button variant="secondary" type="button" onClick={() => navigate('/dashboard')}>
                 Cancel
               </Button>

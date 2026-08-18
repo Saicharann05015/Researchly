@@ -83,4 +83,59 @@ const logout = async (req, res) => {
   res.json({ success: true, message: 'Logged out successfully.' });
 };
 
-module.exports = { register, login, getMe, logout };
+// PUT /api/auth/profile
+const updateProfile = async (req, res) => {
+  const { name } = req.body;
+  if (!name) {
+    const err = new Error('Name is required.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const user = await User.findById(req.user._id);
+  user.name = name;
+  await user.save();
+
+  res.json({ success: true, user });
+};
+
+// PUT /api/auth/password
+const updatePassword = async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+
+  if (!currentPassword || !newPassword) {
+    const err = new Error('Both current and new passwords are required.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  if (newPassword.length < 8) {
+    const err = new Error('New password must be at least 8 characters long.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  // Fetch user with password hash
+  const user = await User.findById(req.user._id).select('+passwordHash');
+  
+  if (!(await user.comparePassword(currentPassword))) {
+    const err = new Error('Current password is incorrect.');
+    err.statusCode = 401;
+    throw err;
+  }
+
+  // Update password and save (pre-save hook will hash it)
+  user.passwordHash = newPassword;
+  await user.save();
+
+  // Invalidate session (logout)
+  res.clearCookie('token', {
+    httpOnly: true,
+    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
+    secure: process.env.NODE_ENV === 'production',
+  });
+
+  res.json({ success: true, message: 'Password updated successfully. Please log in again.' });
+};
+
+module.exports = { register, login, getMe, logout, updateProfile, updatePassword };

@@ -53,22 +53,22 @@ export default function ResponseDetailPage() {
             variant="ghost"
             size="sm"
             onClick={() => navigate(`/surveys/${id}/results`)}
-            className="gap-1 text-gray-500 hover:text-gray-900"
+            className="gap-1 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:text-gray-100"
           >
             <ArrowLeft size={16} /> Back to Results
           </Button>
         </div>
 
         {/* Header Metadata */}
-        <div className="flex items-center justify-between border-b border-gray-200 pb-4">
+        <div className="flex items-center justify-between border-b border-gray-200 dark:border-[#273244] pb-4">
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Response Detail</h1>
+            <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Response Detail</h1>
             <p className="text-xs text-gray-400 mt-1">
               Session ID: <span className="font-mono">{response.sessionId}</span>
             </p>
           </div>
           {response.durationSeconds && (
-            <div className="flex items-center gap-1.5 bg-gray-100 px-3 py-1.5 rounded-full text-xs font-semibold text-gray-600">
+            <div className="flex items-center gap-1.5 bg-gray-100 px-3 py-1.5 rounded-full text-xs font-semibold text-gray-600 dark:text-gray-400">
               <Clock size={14} /> {response.durationSeconds}s duration
             </div>
           )}
@@ -86,13 +86,13 @@ export default function ResponseDetailPage() {
               : null
 
             return (
-              <Card key={q._id} className={!isAnswered ? 'opacity-60 border-dashed bg-gray-50/50' : ''}>
+              <Card key={q._id} className={!isAnswered ? 'opacity-60 border-dashed bg-gray-50 dark:bg-[#0B0F14]/50' : ''}>
                 <div className="flex items-start gap-3">
-                  <span className="w-5 h-5 rounded-full bg-gray-100 text-gray-500 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-gray-100 text-gray-500 dark:text-gray-400 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
                     {idx + 1}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-gray-800 leading-tight">
+                    <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 leading-tight">
                       {q.text}
                     </p>
                     <div className="mt-3">

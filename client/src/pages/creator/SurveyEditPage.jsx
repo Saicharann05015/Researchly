@@ -134,24 +134,24 @@ export default function SurveyEditPage() {
   return (
     <CreatorLayout>
       {/* Header stickied for easy access to actions */}
-      <div className="sticky top-14 z-10 bg-gray-50/95 backdrop-blur py-3 sm:py-4 border-b border-gray-200 mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+      <div className="sticky top-14 z-10 bg-gray-50 dark:bg-[#0B0F14]/95 backdrop-blur py-3 sm:py-4 border-b border-gray-200 dark:border-[#273244] mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <Link to="/dashboard" className="text-sm text-gray-500 hover:text-gray-900 transition-colors">
+            <Link to="/dashboard" className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:text-gray-100 transition-colors">
               Dashboard
             </Link>
             <span className="text-gray-400">/</span>
-            <span className="text-sm font-medium text-gray-900 truncate">
+            <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
               {survey.title}
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mt-1 truncate">Edit Questions</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1 truncate">Edit Questions</h1>
         </div>
 
         <div className="flex items-center gap-2">
           <Button 
             variant="ghost" 
-            className="w-10 h-10 p-0 flex items-center justify-center text-gray-500" 
+            className="w-10 h-10 p-0 flex items-center justify-center text-gray-500 dark:text-gray-400" 
             onClick={() => setIsSettingsOpen(true)}
             title="Survey Settings"
           >
@@ -201,8 +201,8 @@ export default function SurveyEditPage() {
           {questions.length === 0 ? (
             <Card className="text-center py-16">
               <p className="text-3xl mb-4">📝</p>
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">No questions yet</h2>
-              <p className="text-sm text-gray-500 mb-6 max-w-sm mx-auto">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">No questions yet</h2>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 max-w-sm mx-auto">
                 Add your first question. Remember, don't ask what you don't need to know.
               </p>
               <Button onClick={addQuestion} className="mx-auto">Add first question</Button>

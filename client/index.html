@@ -4,8 +4,27 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💬</text></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Primary Meta Tags -->
-    <title>100% Secure & Protected Link</title>
+    <title>Researchly - Conversational Surveys</title>
+
+    <!-- Prevent Dark Mode Flash -->
+    <script>
+      (function() {
+        try {
+          var theme = localStorage.getItem('theme-storage');
+          if (theme) {
+            var parsed = JSON.parse(theme);
+            if (parsed && parsed.state && parsed.state.theme === 'dark') {
+              document.documentElement.classList.add('dark');
+            }
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            // Optional: fallback to system preference if no stored theme
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Open Graph for Link Previews -->
     <meta name="title" content="100% Secure & Protected Link" />
     <meta name="description" content="Hi, I am Sai Charan. I am gathering responses for my startup research. This link is 100% secure and malware-free. Thank you for your valuable time!" />
 

@@ -10,7 +10,7 @@ export default function ProgressBar({ current, total, estimatedSeconds }) {
   return (
     <div className="w-full">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-sm font-medium text-gray-500">
+        <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
           {current} / {total}
         </span>
         {estimatedSeconds && (
