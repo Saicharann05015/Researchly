@@ -43,7 +43,7 @@ function CopyLinkCard({ survey }) {
       try {
         await navigator.share({
           title: survey.title,
-          text: survey.description || 'Take this conversational survey.',
+          text: `Hi, I am Sai Charan. I am trying to gather responses to make decisions regarding my startup. Kindly cooperate with me, and lastly, thank you so much for giving your valuable time! You are completely secured—please don't think of this link as malware.\n\n`,
           url: url,
         })
       } catch (err) {
