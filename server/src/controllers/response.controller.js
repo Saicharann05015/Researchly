@@ -103,7 +103,7 @@ const verifyRespondent = async (req, res) => {
     return res.status(400).json({ success: false, message: 'Invalid session.' });
   }
 
-  const survey = await Survey.findOne({ slug: req.params.slug }).select('_id settings status');
+  const survey = await Survey.findOne({ slug: req.params.slug }).select('_id settings status').lean();
 
   if (!survey) return res.status(404).json({ success: false, message: 'Survey not found.' });
   if (survey.status !== 'published')
@@ -120,7 +120,7 @@ const verifyRespondent = async (req, res) => {
       surveyId: survey._id,
       'respondent.email': normalizedEmail,
       status: 'complete',
-    });
+    }).select('_id').lean();
     if (existing) {
       return res.status(403).json({
         allowed: false,
@@ -135,7 +135,7 @@ const verifyRespondent = async (req, res) => {
       surveyId: survey._id,
       sessionId,
       status: 'complete',
-    });
+    }).select('_id').lean();
     if (existing) {
       return res.status(403).json({
         allowed: false,
@@ -170,7 +170,7 @@ const submitResponse = async (req, res) => {
   // Load the full survey including questions for validation
   const survey = await Survey.findOne({ slug: req.params.slug }).select(
     '_id status settings questions'
-  );
+  ).lean();
 
   if (!survey) {
     const err = new Error('Survey not found.');
@@ -227,7 +227,7 @@ const submitResponse = async (req, res) => {
       surveyId: survey._id,
       'respondent.email': normalizedRespondent.email,
       status: 'complete',
-    });
+    }).select('_id').lean();
     if (existing) {
       return res.json({ success: true, responseId: existing._id, duplicate: true });
     }
@@ -236,7 +236,7 @@ const submitResponse = async (req, res) => {
       surveyId: survey._id,
       sessionId,
       status: 'complete',
-    });
+    }).select('_id').lean();
     if (existing) {
       return res.json({ success: true, responseId: existing._id, duplicate: true });
     }

@@ -40,7 +40,9 @@ const stripPrivateFields = (survey) => ({
 // GET /api/public/surveys/:slug
 // Slug format is already validated by the route-level middleware in public.routes.js
 const getPublicSurvey = async (req, res) => {
-  const survey = await Survey.findOne({ slug: req.params.slug });
+  const survey = await Survey.findOne({ slug: req.params.slug })
+    .select('title description estimatedTime slug status settings questions')
+    .lean();
 
   if (!survey) {
     const err = new Error('This research does not exist or the link is invalid.');
