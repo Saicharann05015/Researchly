@@ -356,11 +356,16 @@ export default function SurveyPage() {
       <div className="min-h-screen bg-gray-50 flex flex-col justify-between px-6 py-12">
         <div className="max-w-md w-full mx-auto my-auto flex flex-col gap-6">
           {/* Trust Banner to reassure respondents from WhatsApp */}
-          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-center gap-2 shadow-sm">
-            <ShieldCheck className="text-emerald-600" size={18} />
-            <span className="text-sm font-medium text-emerald-800">
-              100% Secure & Protected Link. I am Sai Charan only.
-            </span>
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col gap-2 shadow-sm text-center">
+            <div className="flex items-center justify-center gap-2">
+              <ShieldCheck className="text-emerald-600" size={20} />
+              <span className="text-base font-semibold text-emerald-800">
+                100% Secure & Protected Link
+              </span>
+            </div>
+            <p className="text-sm font-medium text-emerald-700 leading-relaxed max-w-sm mx-auto">
+              I am Sai Charan. I am trying to gather responses to make decisions regarding my startup. Kindly cooperate with me, and lastly, thank you so much for giving your valuable time! You are completely secured—please don't think of this link as malware.
+            </p>
           </div>
 
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col gap-6">
