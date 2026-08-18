@@ -1,7 +1,7 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const router = express.Router();
-const { register, login, getMe, logout, updateProfile, updatePassword } = require('../controllers/auth.controller');
+const { register, login, getMe, logout, updateProfile, updatePassword, forgotPassword, resetPassword } = require('../controllers/auth.controller');
 const { protect } = require('../middleware/auth');
 
 // Rate limit: max 100 login attempts per 15 min per IP (temp increased for admin)
@@ -29,10 +29,26 @@ const registerRateLimit = rateLimit({
   },
 });
 
+// Rate limit: max 3 forgot password requests per 15 min
+const forgotPasswordRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 3,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many password reset requests. Please try again later.',
+  },
+});
+
 router.post('/register', registerRateLimit, register);
 router.post('/login', loginRateLimit, login);
 router.get('/me', protect, getMe);
 router.post('/logout', protect, logout);
+
+// Password Reset Flow
+router.post('/forgotpassword', forgotPasswordRateLimit, forgotPassword);
+router.put('/resetpassword/:resettoken', forgotPasswordRateLimit, resetPassword);
 
 // User settings routes
 router.put('/profile', protect, updateProfile);

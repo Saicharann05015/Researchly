@@ -8,3 +8,7 @@ export const logout = () => api.post('/auth/logout')
 export const updateProfile = (userData) => api.put('/auth/profile', userData)
 
 export const updatePassword = (passwords) => api.put('/auth/password', passwords)
+
+export const forgotPassword = (data) => api.post('/auth/forgotpassword', data)
+
+export const resetPassword = (token, passwords) => api.put(`/auth/resetpassword/${token}`, passwords)

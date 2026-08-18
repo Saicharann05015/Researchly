@@ -138,4 +138,82 @@ const updatePassword = async (req, res) => {
   res.json({ success: true, message: 'Password updated successfully. Please log in again.' });
 };
 
-module.exports = { register, login, getMe, logout, updateProfile, updatePassword };
+const crypto = require('crypto');
+
+// POST /api/auth/forgotpassword
+const forgotPassword = async (req, res) => {
+  const { email } = req.body;
+
+  if (!email) {
+    const err = new Error('Please provide an email address.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const user = await User.findOne({ email });
+
+  // Generic success message to prevent user enumeration
+  const genericMessage = 'If an account with that email exists, you will receive a password reset link.';
+
+  if (!user) {
+    return res.json({ success: true, message: genericMessage });
+  }
+
+  // Get reset token
+  const resetToken = user.getResetPasswordToken();
+
+  await user.save({ validateBeforeSave: false });
+
+  // Log reset URL for development purposes only (simulating email send)
+  if (process.env.NODE_ENV !== 'production') {
+    const resetUrl = `${req.protocol}://${req.get('host').replace('3000', '5173')}/reset-password/${resetToken}`;
+    console.log(`\n\n---------------------------------------\n[DEV ONLY] Password Reset URL:\n${resetUrl}\n---------------------------------------\n\n`);
+  }
+
+  res.json({ success: true, message: genericMessage });
+};
+
+// PUT /api/auth/resetpassword/:resettoken
+const resetPassword = async (req, res) => {
+  const { newPassword } = req.body;
+
+  if (!newPassword || newPassword.length < 8) {
+    const err = new Error('Password must be at least 8 characters long.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  // Get hashed token
+  const resetPasswordToken = crypto
+    .createHash('sha256')
+    .update(req.params.resettoken)
+    .digest('hex');
+
+  const user = await User.findOne({
+    resetPasswordToken,
+    resetPasswordExpire: { $gt: Date.now() },
+  });
+
+  if (!user) {
+    const err = new Error('Invalid or expired reset token.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  // Set new password
+  user.passwordHash = newPassword;
+  user.resetPasswordToken = undefined;
+  user.resetPasswordExpire = undefined;
+  await user.save();
+
+  // Invalidate session if logged in
+  res.clearCookie('token', {
+    httpOnly: true,
+    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
+    secure: process.env.NODE_ENV === 'production',
+  });
+
+  res.json({ success: true, message: 'Password reset successful. Please log in.' });
+};
+
+module.exports = { register, login, getMe, logout, updateProfile, updatePassword, forgotPassword, resetPassword };

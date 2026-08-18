@@ -57,15 +57,22 @@ export default function LoginPage() {
           error={errors.email}
           required
         />
-        <Input
-          label="Password"
-          type="password"
-          autoComplete="current-password"
-          value={form.password}
-          onChange={handleChange('password')}
-          error={errors.password}
-          required
-        />
+        <div className="flex flex-col gap-1">
+          <Input
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            value={form.password}
+            onChange={handleChange('password')}
+            error={errors.password}
+            required
+          />
+          <div className="flex justify-end">
+            <Link to="/forgot-password" className="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+              Forgot password?
+            </Link>
+          </div>
+        </div>
         <Button type="submit" size="lg" loading={isPending} className="w-full mt-2">
           Sign in
         </Button>
