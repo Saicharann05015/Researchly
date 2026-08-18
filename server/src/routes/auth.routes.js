@@ -4,10 +4,10 @@ const router = express.Router();
 const { register, login, getMe, logout } = require('../controllers/auth.controller');
 const { protect } = require('../middleware/auth');
 
-// Rate limit: max 10 login attempts per 15 min per IP
+// Rate limit: max 100 login attempts per 15 min per IP (temp increased for admin)
 const loginRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 100,
   standardHeaders: true,
   legacyHeaders: false,
   skipSuccessfulRequests: true, // Only count failed attempts
