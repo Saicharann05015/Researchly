@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://startup-research-backend.onrender.com/api/:path*"
+      "destination": "https://researchly-722o.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
