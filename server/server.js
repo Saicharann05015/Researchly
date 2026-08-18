@@ -50,6 +50,8 @@ app.use(
 );
 
 // ─── CORS ───────────────────────────────────────────────────────────────────
+// CLIENT_URL can be comma-separated for multiple origins, e.g.:
+// CLIENT_URL=https://researchly.vercel.app,http://localhost:5173
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')
   .map((o) => o.trim());
@@ -57,10 +59,27 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (server-to-server, curl in dev)
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow requests with no origin (server-to-server, mobile apps, curl)
+      if (!origin) return callback(null, true);
+
+      // Exact match check
+      if (allowedOrigins.includes(origin)) return callback(null, true);
+
+      // Allow all Vercel preview deployment URLs for the same project
+      // e.g. researchly-xyz123.vercel.app, researchly-git-main.vercel.app
+      if (
+        process.env.VERCEL_PROJECT_NAME &&
+        origin.endsWith('.vercel.app') &&
+        origin.includes(process.env.VERCEL_PROJECT_NAME)
+      ) {
         return callback(null, true);
       }
+
+      // Allow localhost on any port in development
+      if (process.env.NODE_ENV !== 'production' && /^http:\/\/localhost(:\d+)?$/.test(origin)) {
+        return callback(null, true);
+      }
+
       callback(new Error(`CORS: origin '${origin}' not allowed.`));
     },
     credentials: true,
