@@ -134,7 +134,7 @@ export default function SurveyEditPage() {
   return (
     <CreatorLayout>
       {/* Header stickied for easy access to actions */}
-      <div className="sticky top-14 z-10 bg-gray-50/95 backdrop-blur py-4 border-b border-gray-200 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="sticky top-14 z-10 bg-gray-50/95 backdrop-blur py-3 sm:py-4 border-b border-gray-200 mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <Link to="/dashboard" className="text-sm text-gray-500 hover:text-gray-900 transition-colors">

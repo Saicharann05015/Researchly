@@ -14,7 +14,7 @@ const statusLabel = { draft: 'Draft', published: 'Published', closed: 'Closed' }
 
 function SurveyCard({ survey, onDelete }) {
   return (
-    <Card className="flex flex-col sm:flex-row sm:items-center gap-4">
+    <Card className="flex flex-col sm:flex-row sm:items-center gap-4 hover:-translate-y-0.5 hover:shadow-md transition duration-200">
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1 flex-wrap">
           <h2 className="font-semibold text-gray-900 truncate">{survey.title}</h2>

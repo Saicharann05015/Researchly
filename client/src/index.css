@@ -21,10 +21,10 @@
 }
 
 @layer utilities {
-  /* Minimum touch target size (44px) for mobile */
+  /* Minimum touch target size (48px) for mobile */
   .touch-target {
-    min-height: 44px;
-    min-width: 44px;
+    min-height: 48px;
+    min-width: 48px;
   }
 
   /* Card shadow */
@@ -33,14 +33,16 @@
   }
 
   /* Question slide-in animation */
-  .slide-in {
-    animation: slideIn 0.25s ease-out;
+  @media (prefers-reduced-motion: no-preference) {
+    .slide-in {
+      animation: slideIn 0.2s ease-out;
+    }
   }
 
   @keyframes slideIn {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(8px);
     }
     to {
       opacity: 1;

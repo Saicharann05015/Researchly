@@ -11,7 +11,7 @@ export default function QuestionTransition({ questionId, children }) {
   useEffect(() => {
     setAnimating(true)
     setRenderChildren(children)
-    const t = setTimeout(() => setAnimating(false), 250)
+    const t = setTimeout(() => setAnimating(false), 200)
     return () => clearTimeout(t)
   }, [questionId, children])
 

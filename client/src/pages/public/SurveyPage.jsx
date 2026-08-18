@@ -100,6 +100,9 @@ export default function SurveyPage() {
   const hasSavedAnswers = Object.keys(answers).length > 0
   const [showResumePrompt, setShowResumePrompt] = useState(hasSavedAnswers)
 
+  // Ref for focus management
+  const questionHeadingRef = useRef(null)
+
   useEffect(() => {
     // If the survey loaded and we have answers, but currentQId is invalid/null, align it
     if (visibleQuestions.length > 0 && !currentQId) {
@@ -107,10 +110,30 @@ export default function SurveyPage() {
     }
   }, [visibleQuestions, currentQId, setCurrentQId])
 
+  // Smart focus & scroll management when question changes
+  useEffect(() => {
+    if (started && activeQuestion && questionHeadingRef.current) {
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      // Focus heading for accessibility (requires tabIndex="-1")
+      questionHeadingRef.current.focus()
+    }
+  }, [currentQId, started, activeQuestion])
+
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <Spinner size="lg" />
+      <div className="min-h-screen flex flex-col justify-between px-6 py-12 bg-gray-50">
+        <div className="max-w-md w-full mx-auto my-auto flex flex-col gap-6 animate-pulse">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col gap-6">
+            <div className="h-8 w-8 bg-gray-200 rounded-full mb-2"></div>
+            <div className="h-8 w-3/4 bg-gray-200 rounded-md"></div>
+            <div className="h-4 w-full bg-gray-200 rounded-md mt-2"></div>
+            <div className="h-4 w-5/6 bg-gray-200 rounded-md"></div>
+            <div className="mt-6 border-t border-gray-100 pt-6">
+              <div className="h-10 w-full bg-indigo-100 rounded-xl"></div>
+            </div>
+          </div>
+        </div>
       </div>
     )
   }
@@ -433,7 +456,11 @@ export default function SurveyPage() {
               <span className="text-xs font-semibold uppercase tracking-wider text-indigo-500">
                 {String(currentIdx + 1).padStart(2, '0')}
               </span>
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight">
+              <h2 
+                ref={questionHeadingRef}
+                tabIndex="-1"
+                className="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight focus:outline-none"
+              >
                 {activeQuestion.text}
               </h2>
               {activeQuestion.description && (
@@ -495,8 +522,11 @@ export default function SurveyPage() {
         </div>
       </main>
 
-      {/* Footer Navigation Bar */}
-      <footer className="px-6 py-6 border-t border-gray-100 bg-gray-50/50 sticky bottom-0">
+      {/* Footer Navigation Bar - Sticky with safe area padding */}
+      <footer 
+        className="px-6 pt-4 border-t border-gray-100 bg-gray-50/90 backdrop-blur-sm sticky bottom-0 z-10 transition-colors"
+        style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
+      >
         <div className="max-w-xl mx-auto flex items-center justify-between gap-4">
           <Button
             variant="ghost"

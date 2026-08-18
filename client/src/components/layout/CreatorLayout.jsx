@@ -29,10 +29,10 @@ export default function CreatorLayout({ children }) {
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Top bar */}
       <header className="bg-white border-b border-gray-100 sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-6">
+        <div className="max-w-5xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-6">
             {/* Brand */}
-            <Link to="/" className="flex items-center gap-2">
+            <Link to="/" className="flex items-center gap-1 sm:gap-2 shrink-0">
               <span className="text-xl">💬</span>
               <span className="font-bold text-gray-900 hidden sm:inline">Researchly</span>
             </Link>
