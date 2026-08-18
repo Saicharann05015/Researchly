@@ -80,6 +80,11 @@ app.use(
         return callback(null, true);
       }
 
+      // Hardcoded fallback for the known production URL
+      if (origin === 'https://researchly-six.vercel.app') {
+        return callback(null, true);
+      }
+
       callback(new Error(`CORS: origin '${origin}' not allowed.`));
     },
     credentials: true,
