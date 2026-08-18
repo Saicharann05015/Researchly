@@ -6,7 +6,7 @@ import CreatorLayout from '../../components/layout/CreatorLayout'
 import Card from '../../components/ui/Card'
 import Input from '../../components/ui/Input'
 import Button from '../../components/ui/Button'
-import { updateProfile, updatePassword } from '../../api/auth.api'
+import { updateProfile, updatePassword, logoutAll } from '../../api/auth.api'
 import { useAuthStore } from '../../store/authStore'
 
 export default function SettingsPage() {
@@ -34,6 +34,17 @@ export default function SettingsPage() {
     mutationFn: updatePassword,
     onSuccess: () => {
       toast.success('Password changed successfully. Please log in again.')
+      logout()
+      navigate('/login')
+    },
+    onError: (err) => toast.error(err.message),
+  })
+
+  // Global Logout Form
+  const { mutate: doLogoutAll, isPending: isLoggingOutAll } = useMutation({
+    mutationFn: logoutAll,
+    onSuccess: () => {
+      toast.success('Successfully logged out of all devices.')
       logout()
       navigate('/login')
     },
@@ -112,6 +123,16 @@ export default function SettingsPage() {
               <Button type="submit" loading={isUpdatingPassword}>Change password</Button>
             </div>
           </form>
+        </Card>
+
+        <Card className="dark:bg-gray-800 dark:border-gray-700">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">Global Session Management</h2>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+            If you've lost a device or noticed suspicious activity, you can securely log out of your account on all devices simultaneously.
+          </p>
+          <Button variant="danger" loading={isLoggingOutAll} onClick={() => doLogoutAll()}>
+            Log out of all devices
+          </Button>
         </Card>
       </div>
     </CreatorLayout>

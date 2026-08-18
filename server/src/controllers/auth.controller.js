@@ -9,8 +9,8 @@ const cookieOptions = {
   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
 };
 
-const signToken = (userId) =>
-  jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: '7d' });
+const signToken = (user) =>
+  jwt.sign({ id: user._id, version: user.tokenVersion || 0 }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
 // POST /api/auth/register
 const register = async (req, res) => {
@@ -31,7 +31,7 @@ const register = async (req, res) => {
   // passwordHash field triggers bcrypt hashing in the pre-save hook
   const user = await User.create({ name, email, passwordHash: password });
 
-  const token = signToken(user._id);
+  const token = signToken(user);
   res.cookie('token', token, cookieOptions);
 
   res.status(201).json({
@@ -59,7 +59,7 @@ const login = async (req, res) => {
     throw err;
   }
 
-  const token = signToken(user._id);
+  const token = signToken(user);
   res.cookie('token', token, cookieOptions);
 
   res.json({
@@ -81,6 +81,23 @@ const logout = async (req, res) => {
     secure: process.env.NODE_ENV === 'production',
   });
   res.json({ success: true, message: 'Logged out successfully.' });
+};
+
+// POST /api/auth/logout-all
+const logoutAll = async (req, res) => {
+  const user = await User.findById(req.user._id);
+  if (user) {
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
+    await user.save();
+  }
+
+  res.clearCookie('token', {
+    httpOnly: true,
+    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
+    secure: process.env.NODE_ENV === 'production',
+  });
+
+  res.json({ success: true, message: 'Logged out of all devices successfully.' });
 };
 
 // PUT /api/auth/profile
@@ -124,8 +141,9 @@ const updatePassword = async (req, res) => {
     throw err;
   }
 
-  // Update password and save (pre-save hook will hash it)
+  // Update password and increment tokenVersion (invalidates other sessions)
   user.passwordHash = newPassword;
+  user.tokenVersion = (user.tokenVersion || 0) + 1;
   await user.save();
 
   // Invalidate session (logout)
@@ -200,8 +218,9 @@ const resetPassword = async (req, res) => {
     throw err;
   }
 
-  // Set new password
+  // Set new password and increment tokenVersion
   user.passwordHash = newPassword;
+  user.tokenVersion = (user.tokenVersion || 0) + 1;
   user.resetPasswordToken = undefined;
   user.resetPasswordExpire = undefined;
   await user.save();
@@ -216,4 +235,4 @@ const resetPassword = async (req, res) => {
   res.json({ success: true, message: 'Password reset successful. Please log in.' });
 };
 
-module.exports = { register, login, getMe, logout, updateProfile, updatePassword, forgotPassword, resetPassword };
+module.exports = { register, login, getMe, logout, logoutAll, updateProfile, updatePassword, forgotPassword, resetPassword };
