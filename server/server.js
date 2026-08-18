@@ -1,0 +1,94 @@
+require('dotenv').config();
+require('express-async-errors');
+
+const express = require('express');
+const cors = require('cors');
+const cookieParser = require('cookie-parser');
+const helmet = require('helmet');
+const connectDB = require('./src/config/db');
+const errorHandler = require('./src/middleware/errorHandler');
+
+// Route imports
+const authRoutes = require('./src/routes/auth.routes');
+const surveyRoutes = require('./src/routes/survey.routes');
+const publicRoutes = require('./src/routes/public.routes');
+const responseRoutes = require('./src/routes/response.routes');
+
+const app = express();
+
+// Connect to MongoDB
+connectDB();
+
+// ─── Security Headers via helmet ───────────────────────────────────────────
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"], // React dev/prod needs these
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+        imgSrc: ["'self'", 'data:', 'https:'],
+        connectSrc: ["'self'"],
+        frameSrc: ["'none'"],
+        objectSrc: ["'none'"],
+        upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null,
+      },
+    },
+    // Enforce HTTPS in production via HSTS
+    hsts:
+      process.env.NODE_ENV === 'production'
+        ? { maxAge: 31536000, includeSubDomains: true, preload: true }
+        : false,
+    // Prevent MIME sniffing
+    noSniff: true,
+    // Prevent clickjacking
+    frameguard: { action: 'deny' },
+    // Remove X-Powered-By
+    hidePoweredBy: true,
+  })
+);
+
+// ─── CORS ───────────────────────────────────────────────────────────────────
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim());
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests with no origin (server-to-server, curl in dev)
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      callback(new Error(`CORS: origin '${origin}' not allowed.`));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
+// ─── Body Parsing with strict size limits ───────────────────────────────────
+app.use(express.json({ limit: '50kb' }));
+app.use(express.urlencoded({ limit: '50kb', extended: false }));
+app.use(cookieParser());
+
+// ─── Routes ─────────────────────────────────────────────────────────────────
+app.use('/api/auth', authRoutes);
+app.use('/api/surveys', surveyRoutes);
+app.use('/api/public', publicRoutes);
+app.use('/api/surveys', responseRoutes);
+
+// Health check
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// ─── Centralized error handler (must be last) ────────────────────────────────
+app.use(errorHandler);
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT} in ${process.env.NODE_ENV || 'development'} mode`);
+});

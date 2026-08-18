@@ -1,0 +1,37 @@
+const express = require('express');
+const rateLimit = require('express-rate-limit');
+const router = express.Router();
+const { register, login, getMe, logout } = require('../controllers/auth.controller');
+const { protect } = require('../middleware/auth');
+
+// Rate limit: max 10 login attempts per 15 min per IP
+const loginRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true, // Only count failed attempts
+  message: {
+    success: false,
+    message: 'Too many login attempts. Please try again in 15 minutes.',
+  },
+});
+
+// Rate limit: max 5 registrations per hour per IP
+const registerRateLimit = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many accounts created from this IP. Please try again later.',
+  },
+});
+
+router.post('/register', registerRateLimit, register);
+router.post('/login', loginRateLimit, login);
+router.get('/me', protect, getMe);
+router.post('/logout', protect, logout);
+
+module.exports = router;

@@ -1,0 +1,536 @@
+import { useState, useEffect, useRef } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { useQuery, useMutation } from '@tanstack/react-query'
+import { v4 as uuidv4 } from 'uuid'
+import toast from 'react-hot-toast'
+import { getPublicSurvey, submitResponse, verifyRespondent } from '../../api/public.api'
+import { useLocalResume } from '../../hooks/useLocalResume'
+import { getVisibleQuestions } from '../../utils/surveyEngine'
+
+// Question Type components
+import SingleChoice from '../../components/respondent/SingleChoice'
+import MultipleChoice from '../../components/respondent/MultipleChoice'
+import YesNo from '../../components/respondent/YesNo'
+import Rating from '../../components/respondent/Rating'
+import PriceSelect from '../../components/respondent/PriceSelect'
+import ShortText from '../../components/respondent/ShortText'
+
+// UI Primitives
+import ProgressBar from '../../components/ui/ProgressBar'
+import Button from '../../components/ui/Button'
+import Spinner from '../../components/ui/Spinner'
+import Card from '../../components/ui/Card'
+import QuestionTransition from '../../components/respondent/QuestionTransition'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+
+export default function SurveyPage() {
+  const { slug } = useParams()
+  const navigate = useNavigate()
+
+  // Generate or read stable sessionId for this respondent session
+  const [sessionId] = useState(() => {
+    const key = `survey_session_${slug}`
+    let id = localStorage.getItem(key)
+    if (!id) {
+      id = uuidv4()
+      localStorage.setItem(key, id)
+    }
+    return id
+  })
+
+  // State to track if intro is completed
+  const [started, setStarted] = useState(false)
+  const [isVerifying, setIsVerifying] = useState(false)
+  const [duplicateError, setDuplicateError] = useState(null)
+
+  const [respondent, setRespondent] = useState({
+    name: '',
+    email: '',
+    mobile: ''
+  })
+
+  // Load / resume progress from localStorage
+  const {
+    answers,
+    currentQId,
+    startedAt,
+    setAnswers,
+    setCurrentQId,
+    clearProgress,
+  } = useLocalResume(slug)
+
+  const answersRef = useRef(answers)
+  useEffect(() => {
+    answersRef.current = answers
+  }, [answers])
+
+  // Fetch stripped public survey config
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['publicSurvey', slug],
+    queryFn: () => getPublicSurvey(slug),
+    retry: false,
+  })
+
+  // Submit response mutation
+  const { mutate: submit, isPending: isSubmitting } = useMutation({
+    mutationFn: (payload) => submitResponse(slug, payload),
+    onSuccess: () => {
+      clearProgress()
+      navigate(`/s/${slug}/complete`)
+    },
+    onError: (err) => {
+      toast.error(err.message || 'We could not submit your response. Please try again.')
+    },
+  })
+
+  const survey = data?.survey
+  const questions = survey?.questions || []
+
+  // Compute currently visible questions path based on the state of answers
+  const visibleQuestions = getVisibleQuestions(questions, answers)
+
+  // Figure out current question index from the visible path
+  const currentIdx = currentQId
+    ? visibleQuestions.findIndex((q) => q._id === currentQId)
+    : 0
+
+  const activeQuestion = visibleQuestions[currentIdx === -1 ? 0 : currentIdx]
+
+  // If there are existing answers, offer to resume (only show if not already started)
+  const hasSavedAnswers = Object.keys(answers).length > 0
+  const [showResumePrompt, setShowResumePrompt] = useState(hasSavedAnswers)
+
+  useEffect(() => {
+    // If the survey loaded and we have answers, but currentQId is invalid/null, align it
+    if (visibleQuestions.length > 0 && !currentQId) {
+      setCurrentQId(visibleQuestions[0]._id)
+    }
+  }, [visibleQuestions, currentQId, setCurrentQId])
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <Spinner size="lg" />
+      </div>
+    )
+  }
+
+  // Error layouts
+  if (error) {
+    let title = 'Oops!'
+    let message = error.message
+
+    if (error.code === 'SURVEY_CLOSED' || error.message.includes('closed')) {
+      title = 'Research Closed'
+      message = 'This research is no longer accepting responses. Thank you for your interest!'
+    }
+
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full text-center py-10 px-6">
+          <span className="text-4xl mb-4 block">⚠️</span>
+          <h1 className="text-xl font-bold text-gray-900 mb-2">{title}</h1>
+          <p className="text-sm text-gray-500">{message}</p>
+        </Card>
+      </div>
+    )
+  }
+
+  if (!survey || questions.length === 0) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full text-center py-10 px-6">
+          <span className="text-4xl mb-4 block">❓</span>
+          <h1 className="text-xl font-bold text-gray-900 mb-2">Not Found</h1>
+          <p className="text-sm text-gray-500">This survey has no questions or does not exist.</p>
+        </Card>
+      </div>
+    )
+  }
+
+  // Handle answers
+  const handleAnswerChange = (value) => {
+    setAnswers((prev) => ({
+      ...prev,
+      [activeQuestion._id]: value,
+    }))
+  }
+
+  // Navigation actions
+  const goNext = () => {
+    const currentAnswers = answersRef.current
+    const currentAnswer = currentAnswers[activeQuestion._id]
+    if (activeQuestion.required && (currentAnswer === undefined || currentAnswer === null || currentAnswer === '')) {
+      toast.error('This question is required.')
+      return
+    }
+
+    // Re-evaluate logic engine to get fresh path
+    const updatedAnswers = { ...currentAnswers }
+    const freshVisible = getVisibleQuestions(questions, updatedAnswers)
+
+    // Check if we just answered the last question in the path
+    const freshIdx = freshVisible.findIndex((q) => q._id === activeQuestion._id)
+    if (freshIdx === freshVisible.length - 1) {
+      // Assemble answers array for backend payload
+      const answerPayload = Object.entries(answers).map(([qId, val]) => ({
+        questionId: qId,
+        value: val,
+      }))
+
+      // Calculate completion duration
+      const durationSeconds = Math.round(
+        (new Date().getTime() - new Date(startedAt).getTime()) / 1000
+      )
+
+      submit({
+        sessionId,
+        answers: answerPayload,
+        startedAt,
+        durationSeconds,
+        respondent: survey.settings?.responseCollection === 'identify' ? respondent : undefined
+      })
+      return
+    }
+
+    // Otherwise advance to next
+    const nextQ = freshVisible[freshIdx + 1]
+    setCurrentQId(nextQ._id)
+  }
+
+  const goBack = () => {
+    if (currentIdx > 0) {
+      const prevQ = visibleQuestions[currentIdx - 1]
+      setCurrentQId(prevQ._id)
+    } else {
+      setStarted(false)
+    }
+  }
+
+  const skipQuestion = () => {
+    // Clear answer on skip
+    setAnswers((prev) => {
+      const copy = { ...prev }
+      delete copy[activeQuestion._id]
+      return copy
+    })
+
+    // Advance
+    const currentAnswers = answersRef.current
+    const freshVisible = getVisibleQuestions(questions, { ...currentAnswers, [activeQuestion._id]: null })
+    const freshIdx = freshVisible.findIndex((q) => q._id === activeQuestion._id)
+    if (freshIdx === freshVisible.length - 1) {
+      // Finalize
+      const answerPayload = Object.entries({ ...currentAnswers, [activeQuestion._id]: null })
+        .filter(([_, val]) => val !== undefined && val !== null)
+        .map(([qId, val]) => ({ questionId: qId, value: val }))
+
+      const durationSeconds = Math.round(
+        (new Date().getTime() - new Date(startedAt).getTime()) / 1000
+      )
+
+      submit({
+        sessionId,
+        answers: answerPayload,
+        startedAt,
+        durationSeconds,
+        respondent: survey.settings?.responseCollection === 'identify' ? respondent : undefined
+      })
+      return
+    }
+
+    const nextQ = freshVisible[freshIdx + 1]
+    setCurrentQId(nextQ._id)
+  }
+
+  // Resume selection handler
+  const resumeSurvey = (shouldResume) => {
+    if (shouldResume) {
+      setStarted(true)
+    } else {
+      clearProgress()
+      if (visibleQuestions.length > 0) {
+        setCurrentQId(visibleQuestions[0]._id)
+      }
+    }
+    setShowResumePrompt(false)
+  }
+
+  // RENDER: Resume prompt screen
+  if (showResumePrompt) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full py-8 px-6 text-center">
+          <span className="text-4xl mb-4 block">👋</span>
+          <h1 className="text-xl font-bold text-gray-900 mb-2">Continue where you left off?</h1>
+          <p className="text-sm text-gray-500 mb-6">
+            We found some unsaved answers from your previous visit.
+          </p>
+          <div className="flex gap-3 justify-center">
+            <Button variant="secondary" onClick={() => resumeSurvey(false)}>
+              Start over
+            </Button>
+            <Button onClick={() => resumeSurvey(true)}>
+              Yes, continue
+            </Button>
+          </div>
+        </Card>
+      </div>
+    )
+  }
+
+  const handleStart = async () => {
+    // Validate identity form if enabled
+    if (survey.settings?.responseCollection === 'identify') {
+      const reqs = survey.settings.identifyRequirements || {}
+      if (reqs.name === 'required' && !respondent.name.trim()) {
+        return toast.error('Please enter your name.')
+      }
+      if (reqs.email === 'required' && !respondent.email.trim()) {
+        return toast.error('Please enter your email.')
+      }
+      if (reqs.mobile === 'required' && !respondent.mobile.trim()) {
+        return toast.error('Please enter your mobile number.')
+      }
+    }
+
+    try {
+      setIsVerifying(true)
+      await verifyRespondent(slug, { 
+        sessionId, 
+        respondent: survey.settings?.responseCollection === 'identify' ? respondent : undefined 
+      })
+      setStarted(true)
+    } catch (err) {
+      if (err.status === 403) {
+        setDuplicateError(err.message || 'You have already submitted a response.')
+      } else {
+        toast.error('Could not verify session. Please try again.')
+      }
+    } finally {
+      setIsVerifying(false)
+    }
+  }
+
+  // RENDER: Survey Introduction Screen
+  if (!started) {
+    if (duplicateError) {
+      return (
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+          <Card className="max-w-md w-full text-center py-12 px-6">
+            <span className="text-4xl mb-4 block">🙏</span>
+            <h1 className="text-xl font-bold text-gray-900 mb-2">Already Responded</h1>
+            <p className="text-sm text-gray-500 mb-6">{duplicateError}</p>
+          </Card>
+        </div>
+      )
+    }
+
+    const needsIdentity = survey.settings?.responseCollection === 'identify'
+    const reqs = survey.settings?.identifyRequirements || {}
+
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col justify-between px-6 py-12">
+        <div className="max-w-md w-full mx-auto my-auto flex flex-col gap-6">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col gap-6">
+            <div className="flex flex-col gap-3">
+              <span className="text-3xl">👋</span>
+              <h1 className="text-2xl font-bold text-gray-900 leading-tight tracking-tight">
+                {survey.title}
+              </h1>
+              {survey.description && (
+                <p className="text-gray-600 text-sm font-normal leading-relaxed">
+                  {survey.description}
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3 py-3 border-y border-gray-100">
+              <span className="text-xl">⏱️</span>
+              <div>
+                <p className="text-sm font-medium text-gray-800">Takes about</p>
+                <p className="text-xs text-gray-500">
+                  {survey.estimatedTime ? `~${Math.ceil(survey.estimatedTime / 60)} min` : '~1 minute'}
+                </p>
+              </div>
+            </div>
+
+            {needsIdentity && (
+              <div className="flex flex-col gap-4 mt-2">
+                <p className="text-sm font-medium text-gray-900">Before we begin:</p>
+                {['name', 'email', 'mobile'].map(field => {
+                  if (reqs[field] === 'off') return null
+                  const isRequired = reqs[field] === 'required'
+                  return (
+                    <div key={field} className="flex flex-col gap-1.5">
+                      <label className="text-xs font-medium text-gray-700 capitalize">
+                        {field} {isRequired ? '*' : '(Optional)'}
+                      </label>
+                      <input
+                        type={field === 'email' ? 'email' : field === 'mobile' ? 'tel' : 'text'}
+                        value={respondent[field]}
+                        onChange={(e) => setRespondent(prev => ({ ...prev, [field]: e.target.value }))}
+                        className="w-full rounded-lg border-gray-200 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500 transition-shadow outline-none"
+                        placeholder={`Enter your ${field}`}
+                        required={isRequired}
+                      />
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+
+            <Button
+              size="lg"
+              className="w-full mt-2"
+              onClick={handleStart}
+              loading={isVerifying}
+            >
+              Start Answering
+            </Button>
+            
+            {needsIdentity && (
+              <p className="text-center text-xs text-gray-400 mt-1">
+                Your answers will be used only for this research.
+              </p>
+            )}
+          </div>
+        </div>
+
+        {!needsIdentity && (
+          <div className="text-center text-xs text-gray-400 mt-6">
+            Your responses are stored anonymously.
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  if (!activeQuestion) return null
+
+  const isLastQuestion = currentIdx === visibleQuestions.length - 1
+  const isAutoAdvanceType = ['single_choice', 'yes_no', 'rating', 'price'].includes(activeQuestion.type)
+  const showNextButton = !isAutoAdvanceType || isLastQuestion
+
+  // RENDER: Answering Interface (Conversational)
+  return (
+    <div className="min-h-screen bg-white flex flex-col justify-between">
+      {/* Top Progress bar */}
+      <header className="px-6 pt-6 pb-2 max-w-xl w-full mx-auto">
+        <ProgressBar
+          current={currentIdx + 1}
+          total={visibleQuestions.length}
+          estimatedSeconds={survey.estimatedTime}
+        />
+      </header>
+
+      {/* Main question slide area */}
+      <main className="flex-1 flex items-center justify-center px-6 py-6 max-w-xl w-full mx-auto">
+        <div className="w-full flex flex-col gap-6">
+          {/* Question Text */}
+          <QuestionTransition questionId={activeQuestion._id}>
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+                {String(currentIdx + 1).padStart(2, '0')}
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight">
+                {activeQuestion.text}
+              </h2>
+              {activeQuestion.description && (
+                <p className="text-sm text-gray-500">
+                  {activeQuestion.description}
+                </p>
+              )}
+            </div>
+          </QuestionTransition>
+
+          {/* Interactive Answer Elements */}
+          <div className="w-full">
+            {activeQuestion.type === 'single_choice' && (
+              <SingleChoice
+                options={activeQuestion.options}
+                value={answers[activeQuestion._id]}
+                onChange={handleAnswerChange}
+                onNext={isLastQuestion ? undefined : goNext}
+              />
+            )}
+            {activeQuestion.type === 'multiple_choice' && (
+              <MultipleChoice
+                options={activeQuestion.options}
+                value={answers[activeQuestion._id]}
+                onChange={handleAnswerChange}
+              />
+            )}
+            {activeQuestion.type === 'yes_no' && (
+              <YesNo
+                value={answers[activeQuestion._id]}
+                onChange={handleAnswerChange}
+                onNext={isLastQuestion ? undefined : goNext}
+              />
+            )}
+            {activeQuestion.type === 'rating' && (
+              <Rating
+                scale={activeQuestion.ratingScale}
+                value={answers[activeQuestion._id]}
+                onChange={handleAnswerChange}
+                onNext={isLastQuestion ? undefined : goNext}
+              />
+            )}
+            {activeQuestion.type === 'price' && (
+              <PriceSelect
+                options={activeQuestion.options}
+                value={answers[activeQuestion._id]}
+                onChange={handleAnswerChange}
+                onNext={isLastQuestion ? undefined : goNext}
+              />
+            )}
+            {activeQuestion.type === 'short_text' && (
+              <ShortText
+                maxLength={activeQuestion.maxLength}
+                value={answers[activeQuestion._id]}
+                onChange={handleAnswerChange}
+              />
+            )}
+          </div>
+        </div>
+      </main>
+
+      {/* Footer Navigation Bar */}
+      <footer className="px-6 py-6 border-t border-gray-100 bg-gray-50/50 sticky bottom-0">
+        <div className="max-w-xl mx-auto flex items-center justify-between gap-4">
+          <Button
+            variant="ghost"
+            onClick={goBack}
+            className="gap-1 px-3 text-gray-600 hover:text-gray-900"
+          >
+            <ArrowLeft size={16} /> Back
+          </Button>
+
+          <div className="flex gap-2">
+            {!activeQuestion.required && (
+              <Button
+                variant="ghost"
+                onClick={skipQuestion}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                Skip
+              </Button>
+            )}
+
+            {/* Next/Submit Button */}
+            {showNextButton && (
+              <Button
+                onClick={goNext}
+                loading={isSubmitting}
+                className="gap-1 px-5 shadow-sm"
+              >
+                {isLastQuestion ? 'Complete' : 'Continue'}{' '}
+                <ArrowRight size={16} />
+              </Button>
+            )}
+          </div>
+        </div>
+      </footer>
+    </div>
+  )
+}
