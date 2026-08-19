@@ -1,5 +1,7 @@
-import { Trash2, Plus } from 'lucide-react'
+import { useState } from 'react'
+import { Trash2, Plus, X } from 'lucide-react'
 import Button from '../ui/Button'
+import QuestionTypeSelector from './QuestionTypeSelector'
 
 const OPERATORS = [
   { value: 'equals', label: 'equals' },
@@ -24,6 +26,11 @@ const ACTIONS = [
  *   onAddQuestion - creates a new question and returns its ID
  */
 export default function LogicBuilder({ logic = [], onChange, questions = [], currentQId, onAddQuestion }) {
+  const [showModal, setShowModal] = useState(false)
+  const [newQText, setNewQText] = useState('')
+  const [newQType, setNewQType] = useState('single_choice')
+  const [activeRuleIdx, setActiveRuleIdx] = useState(null)
+
   // Target questions should exclude the current question
   const otherQuestions = questions.filter((q) => q._id !== currentQId)
 
@@ -57,13 +64,20 @@ export default function LogicBuilder({ logic = [], onChange, questions = [], cur
 
   const handleTargetChange = (idx, value) => {
     if (value === 'add_new_question' && onAddQuestion) {
-      const text = window.prompt('Enter the new question text:')
-      if (text !== null) {
-        const newId = onAddQuestion(text)
-        updateRule(idx, { targetQuestionId: newId })
-      }
+      setNewQText('')
+      setNewQType('single_choice')
+      setActiveRuleIdx(idx)
+      setShowModal(true)
     } else {
       updateRule(idx, { targetQuestionId: value })
+    }
+  }
+
+  const handleCreateQuestion = () => {
+    if (newQText.trim() && onAddQuestion && activeRuleIdx !== null) {
+      const newId = onAddQuestion({ text: newQText, type: newQType })
+      updateRule(activeRuleIdx, { targetQuestionId: newId })
+      setShowModal(false)
     }
   }
 
@@ -155,6 +169,56 @@ export default function LogicBuilder({ logic = [], onChange, questions = [], cur
       <Button type="button" variant="ghost" size="sm" onClick={addRule} className="self-start text-indigo-600 gap-1">
         <Plus size={14} /> Add rule
       </Button>
+
+      {/* Add Question Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white dark:bg-[#111827] rounded-2xl shadow-xl w-full max-w-lg overflow-hidden flex flex-col border border-gray-200 dark:border-[#273244]">
+            <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-[#273244]">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Add branch question</h3>
+              <button
+                type="button"
+                onClick={() => setShowModal(false)}
+                className="p-1 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors rounded"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            
+            <div className="p-4 flex flex-col gap-5">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
+                  Question
+                </label>
+                <textarea
+                  autoFocus
+                  className="w-full rounded-xl border border-gray-300 dark:border-[#273244] px-3 py-2.5 text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"
+                  rows={2}
+                  placeholder="Type your question here..."
+                  value={newQText}
+                  onChange={(e) => setNewQText(e.target.value)}
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
+                  Type
+                </label>
+                <QuestionTypeSelector value={newQType} onChange={setNewQType} />
+              </div>
+            </div>
+
+            <div className="p-4 bg-gray-50 dark:bg-[#0B0F14] border-t border-gray-100 dark:border-[#273244] flex justify-end gap-3">
+              <Button type="button" variant="ghost" onClick={() => setShowModal(false)}>
+                Cancel
+              </Button>
+              <Button type="button" onClick={handleCreateQuestion} disabled={!newQText.trim()}>
+                Create & Select
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

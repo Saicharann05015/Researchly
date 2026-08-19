@@ -54,18 +54,22 @@ export default function SurveyEditPage() {
   if (!survey) return null
 
   // Question manipulation
-  const addQuestion = (initialText, insertAfterIndex = -1) => {
+  const addQuestion = (initialData, insertAfterIndex = -1) => {
     const newId = uuidv4()
+    
+    const initialText = typeof initialData === 'string' ? initialData : (initialData?.text || '')
+    const initialType = initialData?.type || 'single_choice'
+
     const newQ = {
       _id: newId,
-      type: 'single_choice',
-      text: typeof initialText === 'string' ? initialText : '',
+      type: initialType,
+      text: initialText,
       description: '',
       required: true,
-      options: [
+      options: ['single_choice', 'multiple_choice', 'price'].includes(initialType) ? [
         { id: uuidv4(), label: 'Option 1' },
         { id: uuidv4(), label: 'Option 2' },
-      ],
+      ] : [],
       logic: [],
     }
 
