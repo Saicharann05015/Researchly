@@ -54,7 +54,7 @@ export default function SurveyEditPage() {
   if (!survey) return null
 
   // Question manipulation
-  const addQuestion = (initialText) => {
+  const addQuestion = (initialText, insertAfterIndex = -1) => {
     const newId = uuidv4()
     const newQ = {
       _id: newId,
@@ -68,11 +68,24 @@ export default function SurveyEditPage() {
       ],
       logic: [],
     }
-    setQuestions((prev) => [...prev, newQ])
+
+    setQuestions((prev) => {
+      if (typeof insertAfterIndex === 'number' && insertAfterIndex >= 0 && insertAfterIndex < prev.length) {
+        const copy = [...prev]
+        copy.splice(insertAfterIndex + 1, 0, newQ)
+        return copy
+      }
+      return [...prev, newQ]
+    })
     setHasUnsavedChanges(true)
 
     setTimeout(() => {
-      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })
+      const el = document.getElementById(`question-${newId}`)
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      } else {
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })
+      }
     }, 100)
 
     return newId

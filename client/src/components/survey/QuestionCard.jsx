@@ -33,7 +33,9 @@ export default function QuestionCard({
   }[question.type] || question.type
 
   return (
-    <div className={clsx(
+    <div
+      id={`question-${question._id}`}
+      className={clsx(
       'bg-white dark:bg-[#111827] rounded-2xl border transition-shadow',
       expanded ? 'border-indigo-200 shadow-sm' : 'border-gray-200 dark:border-[#273244]'
     )}>
@@ -228,7 +230,7 @@ export default function QuestionCard({
                 onChange={(l) => update('logic', l)}
                 questions={allQuestions}
                 currentQId={question._id}
-                onAddQuestion={onAddQuestion}
+                onAddQuestion={(text) => onAddQuestion && onAddQuestion(text, index)}
               />
             </div>
           )}
