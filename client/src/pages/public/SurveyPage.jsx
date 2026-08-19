@@ -200,7 +200,9 @@ export default function SurveyPage() {
   const goNext = () => {
     const currentAnswers = answersRef.current
     const currentAnswer = currentAnswers[activeQuestion._id]
-    if (activeQuestion.required && (currentAnswer === undefined || currentAnswer === null || currentAnswer === '')) {
+    
+    const isEmptyArray = Array.isArray(currentAnswer) && currentAnswer.length === 0
+    if (activeQuestion.required && (currentAnswer === undefined || currentAnswer === null || currentAnswer === '' || isEmptyArray)) {
       toast.error('This question is required.')
       return
     }
@@ -212,11 +214,17 @@ export default function SurveyPage() {
     // Check if we just answered the last question in the path
     const freshIdx = freshVisible.findIndex((q) => q._id === activeQuestion._id)
     if (freshIdx === freshVisible.length - 1) {
-      // Assemble answers array for backend payload
-      const answerPayload = Object.entries(answers).map(([qId, val]) => ({
-        questionId: qId,
-        value: val,
-      }))
+      // Assemble answers array for backend payload, filtering out empties
+      const answerPayload = Object.entries(answers)
+        .filter(([_, val]) => {
+          if (val === undefined || val === null || val === '') return false
+          if (Array.isArray(val) && val.length === 0) return false
+          return true
+        })
+        .map(([qId, val]) => ({
+          questionId: qId,
+          value: val,
+        }))
 
       // Calculate completion duration
       const durationSeconds = Math.round(
