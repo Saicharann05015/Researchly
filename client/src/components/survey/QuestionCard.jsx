@@ -16,6 +16,7 @@ export default function QuestionCard({
   onDelete,
   onMoveUp,
   onMoveDown,
+  onAddQuestion,
 }) {
   const [expanded, setExpanded] = useState(true)
   const [tab, setTab] = useState('content') // 'content' | 'logic'
@@ -227,6 +228,7 @@ export default function QuestionCard({
                 onChange={(l) => update('logic', l)}
                 questions={allQuestions}
                 currentQId={question._id}
+                onAddQuestion={onAddQuestion}
               />
             </div>
           )}

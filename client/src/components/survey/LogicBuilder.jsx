@@ -21,8 +21,9 @@ const ACTIONS = [
  *   onChange     — (newLogic) => void
  *   questions    — all survey questions (to build questionId dropdowns)
  *   currentQId   — this question's _id (exclude from target list)
+ *   onAddQuestion - creates a new question and returns its ID
  */
-export default function LogicBuilder({ logic = [], onChange, questions = [], currentQId }) {
+export default function LogicBuilder({ logic = [], onChange, questions = [], currentQId, onAddQuestion }) {
   // Target questions should exclude the current question
   const otherQuestions = questions.filter((q) => q._id !== currentQId)
 
@@ -53,6 +54,15 @@ export default function LogicBuilder({ logic = [], onChange, questions = [], cur
     )
 
   const removeRule = (idx) => onChange(logic.filter((_, i) => i !== idx))
+
+  const handleTargetChange = (idx, value) => {
+    if (value === 'add_new_question' && onAddQuestion) {
+      const newId = onAddQuestion()
+      updateRule(idx, { targetQuestionId: newId })
+    } else {
+      updateRule(idx, { targetQuestionId: value })
+    }
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -122,7 +132,7 @@ export default function LogicBuilder({ logic = [], onChange, questions = [], cur
               <select
                 className="rounded-lg border border-gray-300 dark:border-[#273244] px-2 py-1.5 text-sm bg-white dark:bg-[#111827] focus:outline-none focus:ring-2 focus:ring-indigo-500 min-w-[120px]"
                 value={rule.targetQuestionId || ''}
-                onChange={(e) => updateRule(idx, { targetQuestionId: e.target.value })}
+                onChange={(e) => handleTargetChange(idx, e.target.value)}
               >
                 <option value="" disabled>Select target...</option>
                 {otherQuestions.map((q) => (
@@ -130,6 +140,9 @@ export default function LogicBuilder({ logic = [], onChange, questions = [], cur
                     Q{getQNumber(q._id)}: {q.text?.slice(0, 40) || '(no text)'}
                   </option>
                 ))}
+                {onAddQuestion && (
+                  <option value="add_new_question" className="text-indigo-600 font-medium">+ Add new question</option>
+                )}
               </select>
             )}
           </div>

@@ -55,8 +55,9 @@ export default function SurveyEditPage() {
 
   // Question manipulation
   const addQuestion = () => {
+    const newId = uuidv4()
     const newQ = {
-      _id: uuidv4(),
+      _id: newId,
       type: 'single_choice',
       text: '',
       description: '',
@@ -69,6 +70,7 @@ export default function SurveyEditPage() {
     }
     setQuestions((prev) => [...prev, newQ])
     setHasUnsavedChanges(true)
+    return newId
   }
 
   const updateQuestion = (idx, updatedQ) => {
@@ -219,6 +221,7 @@ export default function SurveyEditPage() {
                 onDelete={deleteQuestion}
                 onMoveUp={() => moveUp(idx)}
                 onMoveDown={() => moveDown(idx)}
+                onAddQuestion={addQuestion}
               />
             ))
           )}
