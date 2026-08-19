@@ -218,7 +218,7 @@ export default function SurveyPage() {
       const answerPayload = Object.entries(answers)
         .filter(([_, val]) => {
           if (val === undefined || val === null || val === '') return false
-          if (Array.isArray(val) && val.length === 0) return false
+          if (Array.isArray(val) && (val.length === 0 || val.every(v => !v))) return false
           return true
         })
         .map(([qId, val]) => {
@@ -226,11 +226,14 @@ export default function SurveyPage() {
           let finalVal = val
           if (q) {
             if (q.type === 'short_text' && typeof val !== 'string') {
-              finalVal = Array.isArray(val) ? val.join(', ') : String(val)
+              finalVal = Array.isArray(val) ? val.filter(Boolean).join(', ') : String(val)
             } else if (q.type === 'multiple_choice' && !Array.isArray(val)) {
               finalVal = [String(val)]
             } else if (q.type === 'single_choice' && typeof val !== 'string') {
-              finalVal = Array.isArray(val) ? val[0] || '' : String(val)
+              finalVal = Array.isArray(val) ? (val.find(Boolean) || '') : String(val)
+            } else if (q.type === 'yes_no' && typeof val !== 'string') {
+              const strVal = Array.isArray(val) ? (val.find(Boolean) || '') : String(val)
+              finalVal = (strVal === 'Yes' || strVal === 'No') ? strVal : 'Yes'
             } else if (q.type === 'rating' && typeof val !== 'number') {
               finalVal = Number(val) || 1
             }
@@ -239,6 +242,12 @@ export default function SurveyPage() {
             questionId: qId,
             value: finalVal,
           }
+        })
+        .filter((ans) => {
+           // final check to drop coerced values that ended up empty anyway
+           if (ans.value === '') return false
+           if (Array.isArray(ans.value) && ans.value.length === 0) return false
+           return true
         })
 
       // Calculate completion duration
@@ -287,7 +296,7 @@ export default function SurveyPage() {
       const answerPayload = Object.entries({ ...currentAnswers, [activeQuestion._id]: null })
         .filter(([_, val]) => {
           if (val === undefined || val === null || val === '') return false
-          if (Array.isArray(val) && val.length === 0) return false
+          if (Array.isArray(val) && (val.length === 0 || val.every(v => !v))) return false
           return true
         })
         .map(([qId, val]) => {
@@ -295,11 +304,14 @@ export default function SurveyPage() {
           let finalVal = val
           if (q) {
             if (q.type === 'short_text' && typeof val !== 'string') {
-              finalVal = Array.isArray(val) ? val.join(', ') : String(val)
+              finalVal = Array.isArray(val) ? val.filter(Boolean).join(', ') : String(val)
             } else if (q.type === 'multiple_choice' && !Array.isArray(val)) {
               finalVal = [String(val)]
             } else if (q.type === 'single_choice' && typeof val !== 'string') {
-              finalVal = Array.isArray(val) ? val[0] || '' : String(val)
+              finalVal = Array.isArray(val) ? (val.find(Boolean) || '') : String(val)
+            } else if (q.type === 'yes_no' && typeof val !== 'string') {
+              const strVal = Array.isArray(val) ? (val.find(Boolean) || '') : String(val)
+              finalVal = (strVal === 'Yes' || strVal === 'No') ? strVal : 'Yes'
             } else if (q.type === 'rating' && typeof val !== 'number') {
               finalVal = Number(val) || 1
             }
@@ -308,6 +320,12 @@ export default function SurveyPage() {
             questionId: qId,
             value: finalVal,
           }
+        })
+        .filter((ans) => {
+           // final check to drop coerced values that ended up empty anyway
+           if (ans.value === '') return false
+           if (Array.isArray(ans.value) && ans.value.length === 0) return false
+           return true
         })
 
       const durationSeconds = Math.round(
