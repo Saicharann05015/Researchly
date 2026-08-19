@@ -54,12 +54,12 @@ export default function SurveyEditPage() {
   if (!survey) return null
 
   // Question manipulation
-  const addQuestion = () => {
+  const addQuestion = (initialText) => {
     const newId = uuidv4()
     const newQ = {
       _id: newId,
       type: 'single_choice',
-      text: '',
+      text: typeof initialText === 'string' ? initialText : '',
       description: '',
       required: true,
       options: [
@@ -70,6 +70,11 @@ export default function SurveyEditPage() {
     }
     setQuestions((prev) => [...prev, newQ])
     setHasUnsavedChanges(true)
+
+    setTimeout(() => {
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })
+    }, 100)
+
     return newId
   }
 

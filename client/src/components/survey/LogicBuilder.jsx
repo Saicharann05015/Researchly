@@ -57,8 +57,11 @@ export default function LogicBuilder({ logic = [], onChange, questions = [], cur
 
   const handleTargetChange = (idx, value) => {
     if (value === 'add_new_question' && onAddQuestion) {
-      const newId = onAddQuestion()
-      updateRule(idx, { targetQuestionId: newId })
+      const text = window.prompt('Enter the new question text:')
+      if (text !== null) {
+        const newId = onAddQuestion(text)
+        updateRule(idx, { targetQuestionId: newId })
+      }
     } else {
       updateRule(idx, { targetQuestionId: value })
     }
