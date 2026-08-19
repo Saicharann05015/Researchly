@@ -41,12 +41,9 @@ function CopyLinkCard({ survey }) {
   const share = async () => {
     if (navigator.share) {
       try {
-        const customText = survey.description || survey.objective
-        const defaultText = `🛡️ *100% SECURE & PROTECTED LINK*\n\nHi, I am *Sai Charan*.\n\nI am trying to gather responses to make decisions regarding my startup. Kindly cooperate with me, and lastly, thank you so much for giving your valuable time!\n\n✅ _You are completely secured—please don't think of this link as malware._`
-        
         await navigator.share({
           title: survey.title,
-          text: `${customText ? customText : defaultText}\n\n👇 *Click below to start:*\n\n`,
+          text: `🛡️ *100% SECURE & PROTECTED LINK*\n\nHi, I am  Sai Charan\n\nI am trying to gather responses to make decisions regarding my startup. Kindly cooperate with me, and lastly, thank you so much for giving your valuable time!\n\n✅ You are completely secured please don't think of this link as malware.\n\n👇 Click below to start:\n\n`,
           url: url,
         })
       } catch (err) {
