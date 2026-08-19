@@ -214,17 +214,32 @@ export default function SurveyPage() {
     // Check if we just answered the last question in the path
     const freshIdx = freshVisible.findIndex((q) => q._id === activeQuestion._id)
     if (freshIdx === freshVisible.length - 1) {
-      // Assemble answers array for backend payload, filtering out empties
+      // Assemble answers array for backend payload, filtering out empties and coercing types
       const answerPayload = Object.entries(answers)
         .filter(([_, val]) => {
           if (val === undefined || val === null || val === '') return false
           if (Array.isArray(val) && val.length === 0) return false
           return true
         })
-        .map(([qId, val]) => ({
-          questionId: qId,
-          value: val,
-        }))
+        .map(([qId, val]) => {
+          const q = questions.find((q) => q._id === qId)
+          let finalVal = val
+          if (q) {
+            if (q.type === 'short_text' && typeof val !== 'string') {
+              finalVal = Array.isArray(val) ? val.join(', ') : String(val)
+            } else if (q.type === 'multiple_choice' && !Array.isArray(val)) {
+              finalVal = [String(val)]
+            } else if (q.type === 'single_choice' && typeof val !== 'string') {
+              finalVal = Array.isArray(val) ? val[0] || '' : String(val)
+            } else if (q.type === 'rating' && typeof val !== 'number') {
+              finalVal = Number(val) || 1
+            }
+          }
+          return {
+            questionId: qId,
+            value: finalVal,
+          }
+        })
 
       // Calculate completion duration
       const durationSeconds = Math.round(
@@ -270,8 +285,30 @@ export default function SurveyPage() {
     if (freshIdx === freshVisible.length - 1) {
       // Finalize
       const answerPayload = Object.entries({ ...currentAnswers, [activeQuestion._id]: null })
-        .filter(([_, val]) => val !== undefined && val !== null)
-        .map(([qId, val]) => ({ questionId: qId, value: val }))
+        .filter(([_, val]) => {
+          if (val === undefined || val === null || val === '') return false
+          if (Array.isArray(val) && val.length === 0) return false
+          return true
+        })
+        .map(([qId, val]) => {
+          const q = questions.find((q) => q._id === qId)
+          let finalVal = val
+          if (q) {
+            if (q.type === 'short_text' && typeof val !== 'string') {
+              finalVal = Array.isArray(val) ? val.join(', ') : String(val)
+            } else if (q.type === 'multiple_choice' && !Array.isArray(val)) {
+              finalVal = [String(val)]
+            } else if (q.type === 'single_choice' && typeof val !== 'string') {
+              finalVal = Array.isArray(val) ? val[0] || '' : String(val)
+            } else if (q.type === 'rating' && typeof val !== 'number') {
+              finalVal = Number(val) || 1
+            }
+          }
+          return {
+            questionId: qId,
+            value: finalVal,
+          }
+        })
 
       const durationSeconds = Math.round(
         (new Date().getTime() - new Date(startedAt).getTime()) / 1000
