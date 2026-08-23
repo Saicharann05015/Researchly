@@ -7,7 +7,7 @@ const logicSchema = new mongoose.Schema(
       questionId: { type: String, required: true },
       operator: {
         type: String,
-        enum: ['equals', 'not_equals', 'contains'],
+        enum: ['equals', 'not_equals', 'contains', 'does_not_contain'],
         required: true,
       },
       value: { type: mongoose.Schema.Types.Mixed, required: true },

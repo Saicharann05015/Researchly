@@ -5,9 +5,9 @@ function evaluateCondition(condition, answers) {
   const { questionId, operator, value } = condition
   const answer = answers[questionId]
 
-  // If the target question hasn't been answered, condition fails
+  // If the target question hasn't been answered, condition fails (except for negative operators)
   if (answer === undefined || answer === null || answer === '') {
-    return operator === 'not_equals' // not_equals is true if answer is missing and value isn't empty
+    return operator === 'not_equals' || operator === 'does_not_contain'
   }
 
   const strAnswer = String(answer).toLowerCase()
@@ -24,75 +24,78 @@ function evaluateCondition(condition, answers) {
         return answer.map((a) => String(a).toLowerCase()).includes(strValue)
       }
       return strAnswer.includes(strValue)
+    case 'does_not_contain':
+      if (Array.isArray(answer)) {
+        return !answer.map((a) => String(a).toLowerCase()).includes(strValue)
+      }
+      return !strAnswer.includes(strValue)
     default:
       return false
   }
 }
 
 /**
- * Evaluates logic rules for a question and returns the action to take.
- * If multiple rules are true, the FIRST true rule wins.
- * Returns { action: 'show' | 'skip' | 'end', targetQuestionId?: string }
- */
-export function evaluateRules(logic = [], answers = {}) {
-  if (!logic || logic.length === 0) return { action: 'show' } // Default action
-
-  for (const rule of logic) {
-    if (evaluateCondition(rule.condition, answers)) {
-      return {
-        action: rule.action,
-        targetQuestionId: rule.targetQuestionId,
-      }
-    }
-  }
-
-  return { action: 'show' } // Fallback if no rules match
-}
-
-/**
  * Given the full question list and current answers, computes the linear path of visible questions.
- * This function calculates exactly what questions the user *should* see, in order, based on their answers.
- *
- * It stops traversing if an 'end' action is hit, or if a question hasn't been answered yet (meaning
- * we don't know the future path yet).
+ * This implements a Pre-Question Visibility Evaluation engine.
  *
  * @returns {Question[]} Array of questions that should be visible.
  */
 export function getVisibleQuestions(questions = [], answers = {}) {
   const visible = []
-  let currentIndex = 0
 
-  while (currentIndex < questions.length) {
-    const currentQ = questions[currentIndex]
-    visible.push(currentQ) // Add to visible path
+  for (let i = 0; i < questions.length; i++) {
+    const q = questions[i]
+    
+    let shouldSkip = false
+    let hasShowRules = false
+    let hasTrueShowRule = false
 
-    // Evaluate rules for this question
-    const result = evaluateRules(currentQ.logic, answers)
-
-    if (result.action === 'end') {
-      break // Path ends here
-    }
-
-    if (result.action === 'skip' && result.targetQuestionId) {
-      // Find the target question index
-      const targetIndex = questions.findIndex((q) => q._id === result.targetQuestionId)
-      if (targetIndex !== -1 && targetIndex > currentIndex) {
-        currentIndex = targetIndex
-        continue
+    // 1. Gather all logic rules targeting this question across the entire survey
+    for (const sourceQ of questions) {
+      if (!sourceQ.logic) continue
+      for (const rule of sourceQ.logic) {
+        if (rule.targetQuestionId === q._id && rule.action !== 'end') {
+          const isTrue = evaluateCondition(rule.condition, answers)
+          if (rule.action === 'skip') {
+            if (isTrue) shouldSkip = true
+          } else if (rule.action === 'show') {
+            hasShowRules = true
+            if (isTrue) hasTrueShowRule = true
+          }
+        }
       }
     }
 
-    if (result.action === 'show' && result.targetQuestionId) {
-       // 'show' target is basically a jump.
-       const targetIndex = questions.findIndex((q) => q._id === result.targetQuestionId)
-       if (targetIndex !== -1 && targetIndex > currentIndex) {
-         currentIndex = targetIndex
-         continue
-       }
+    // 2. Determine visibility based on targeting rules
+    // If ANY skip rule is true, it is hidden.
+    if (shouldSkip) {
+      continue
+    }
+    
+    // If it has show rules, it is hidden UNLESS at least one show rule is true.
+    if (hasShowRules && !hasTrueShowRule) {
+      continue
     }
 
-    // Default: just go to the next question in the array
-    currentIndex++
+    // 3. Question is visible!
+    visible.push(q)
+
+    // 4. Check if the survey should END after this question.
+    // 'end' rules trigger based on the question they are attached to.
+    if (q.logic) {
+      let shouldEnd = false
+      for (const rule of q.logic) {
+        if (rule.action === 'end') {
+          if (evaluateCondition(rule.condition, answers)) {
+            shouldEnd = true
+            break
+          }
+        }
+      }
+      if (shouldEnd) {
+        break // Stop building visible path
+      }
+    }
   }
 
   return visible

@@ -216,6 +216,7 @@ export default function SurveyPage() {
     if (freshIdx === freshVisible.length - 1) {
       // Assemble answers array for backend payload, filtering out empties and coercing types
       const answerPayload = Object.entries(answers)
+        .filter(([qId, _]) => freshVisible.some(q => q._id === qId))
         .filter(([_, val]) => {
           if (val === undefined || val === null || val === '') return false
           if (Array.isArray(val) && (val.length === 0 || val.every(v => !v))) return false
@@ -294,6 +295,7 @@ export default function SurveyPage() {
     if (freshIdx === freshVisible.length - 1) {
       // Finalize
       const answerPayload = Object.entries({ ...currentAnswers, [activeQuestion._id]: null })
+        .filter(([qId, _]) => freshVisible.some(q => q._id === qId))
         .filter(([_, val]) => {
           if (val === undefined || val === null || val === '') return false
           if (Array.isArray(val) && (val.length === 0 || val.every(v => !v))) return false

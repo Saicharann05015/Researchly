@@ -7,6 +7,7 @@ const OPERATORS = [
   { value: 'equals', label: 'equals' },
   { value: 'not_equals', label: 'does not equal' },
   { value: 'contains', label: 'contains' },
+  { value: 'does_not_contain', label: 'does not contain' },
 ]
 
 const ACTIONS = [
